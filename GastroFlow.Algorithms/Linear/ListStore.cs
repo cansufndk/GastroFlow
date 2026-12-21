@@ -1,5 +1,6 @@
 using GastroFlow.Algorithms.Interfaces;
 using GastroFlow.Algorithms.Models;
+using GastroFlow.Algorithms.Sorting;
 
 namespace GastroFlow.Algorithms.Linear;
 
@@ -75,11 +76,10 @@ public class ListStore : IRecordStore
         return false;
     }
 
-    // Kayıtları ID değerine göre sıralar.
-    // Şimdilik .NET LINQ sıralaması kullanılır.
-    // Daha sonra kendi Merge Sort algoritmamızı yazacağız.
+    // Hazır LINQ sıralaması yerine kendi Merge Sort
+    // algoritmamızı kullanarak kayıtları sıralar.
     public IReadOnlyList<MenuRecord> GetAllOrdered()
     {
-        return _records.OrderBy(record => record.Id).ToList().AsReadOnly();
+        return MergeSort.SortById(_records);
     }
 }
