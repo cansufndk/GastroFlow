@@ -92,15 +92,26 @@ public class Order
     }
 
     // Siparişten ürün kaldırır.
+
     public void RemoveItem(int menuItemId)
     {
         EnsureEditable();
 
-        int removed = _items.RemoveAll(item => item.MenuItemId == menuItemId);
+        // Silinecek ürüne ait kayıtları bulur.
+        int matchingCount = _items.Count(item => item.MenuItemId == menuItemId);
 
-        if (removed == 0)
-            throw new InvalidOperationException("Item not found in order.");
+        if (matchingCount == 0)
+            throw new KeyNotFoundException("Order item not found.");
 
+        // Hazırlanan siparişin tamamen boşalmasını engeller.
+        if (Status == OrderStatus.Preparing && matchingCount == _items.Count)
+        {
+            throw new InvalidOperationException("A preparing order cannot be empty.");
+        }
+
+        _items.RemoveAll(item => item.MenuItemId == menuItemId);
+
+        // Sipariş içeriği değiştiği için indirim sıfırlanır.
         ResetDiscount();
     }
 
