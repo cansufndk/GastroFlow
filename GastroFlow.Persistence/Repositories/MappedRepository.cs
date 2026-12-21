@@ -2,19 +2,16 @@ using GastroFlow.Domain.Interfaces;
 
 namespace GastroFlow.Persistence.Repositories;
 
-// Domain nesneleri ile DTO nesneleri arasında köprü oluşturur.
-// Servislerin JSON detaylarını bilmesine gerek kalmaz.
+// Domain modelleri ile JSON DTO modelleri arasında dönüşüm yapar.
 public class MappedRepository<TDomain, TDto> : IRepository<TDomain>
     where TDomain : class
     where TDto : class
 {
     private readonly IRepository<TDto> _repository;
-
-    // Domain nesnesini DTO'ya dönüştüren fonksiyon.
     private readonly Func<TDomain, TDto> _toDto;
-
-    // DTO nesnesini Domain nesnesine dönüştüren fonksiyon.
     private readonly Func<TDto, TDomain> _toDomain;
+
+    private readonly object _syncLock = new();
 
     public MappedRepository(
         IRepository<TDto> repository,
@@ -27,35 +24,71 @@ public class MappedRepository<TDomain, TDto> : IRepository<TDomain>
         _toDomain = toDomain;
     }
 
-    // Tüm kayıtları Domain nesnesi olarak döndürür.
+    // DTO verisini domain modeline dönüştürür.
+    private TDomain MapToDomain(TDto dto)
+    {
+        try
+        {
+            return _toDomain(dto);
+        }
+        catch (Exception exception)
+            when (exception is ArgumentException
+                || exception is InvalidOperationException
+                || exception is NullReferenceException
+            )
+        {
+            throw new InvalidDataException("Stored data violates domain rules.", exception);
+        }
+    }
+
+    // Bütün kayıtları domain modeline dönüştürür.
     public IReadOnlyList<TDomain> GetAll()
     {
-        return _repository.GetAll().Select(_toDomain).ToList().AsReadOnly();
+        lock (_syncLock)
+        {
+            return _repository.GetAll().Select(MapToDomain).ToList().AsReadOnly();
+        }
     }
 
-    // ID üzerinden kayıt getirir.
+    // ID üzerinden domain kaydını getirir.
     public TDomain? GetById(int id)
     {
-        var dto = _repository.GetById(id);
+        lock (_syncLock)
+        {
+            var dto = _repository.GetById(id);
 
-        return dto is null ? null : _toDomain(dto);
+            return dto is null ? null : MapToDomain(dto);
+        }
     }
 
-    // Domain nesnesini DTO'ya dönüştürerek kaydeder.
+    // Yazma işleminden önce mevcut kayıtları doğrular.
     public void Add(TDomain entity)
     {
-        _repository.Add(_toDto(entity));
+        lock (_syncLock)
+        {
+            GetAll();
+
+            _repository.Add(_toDto(entity));
+        }
     }
 
-    // Mevcut kaydı günceller.
     public void Update(TDomain entity)
     {
-        _repository.Update(_toDto(entity));
+        lock (_syncLock)
+        {
+            GetAll();
+
+            _repository.Update(_toDto(entity));
+        }
     }
 
-    // Belirtilen kaydı siler.
     public void Delete(int id)
     {
-        _repository.Delete(id);
+        lock (_syncLock)
+        {
+            GetAll();
+
+            _repository.Delete(id);
+        }
     }
 }

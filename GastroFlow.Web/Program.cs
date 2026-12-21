@@ -1,3 +1,4 @@
+using GastroFlow.Application.Services;
 using GastroFlow.Persistence;
 using GastroFlow.Web.Components;
 
@@ -16,6 +17,30 @@ var dataDirectory = Path.GetFullPath(configuredPath, builder.Environment.Content
 builder.Services.AddGastroFlow(dataDirectory);
 
 var app = builder.Build();
+
+// Uygulama başlamadan önce saklanan verileri doğrular.
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var integrityService = scope.ServiceProvider.GetRequiredService<DataIntegrityService>();
+
+        integrityService.Validate();
+
+        app.Logger.LogInformation("Data integrity validation completed successfully.");
+    }
+    catch (Exception exception)
+    {
+        // Hatalı verilerle uygulamanın başlamasını engeller.
+        // Mevcut JSON dosyaları değiştirilmez.
+        app.Logger.LogCritical(
+            exception,
+            "Data integrity validation failed. " + "Check the JSON files and available backups."
+        );
+
+        throw;
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

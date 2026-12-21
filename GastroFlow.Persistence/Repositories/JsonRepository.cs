@@ -3,139 +3,180 @@ using GastroFlow.Domain.Interfaces;
 
 namespace GastroFlow.Persistence.Repositories;
 
-// Generic Repository:
-// Farklı veri türlerinin JSON dosyalarında saklanmasını sağlar.
+// JSON tabanlı generic repository implementasyonu.
 public class JsonRepository<T> : IRepository<T>
     where T : class
 {
     private readonly string _filePath;
-
-    // Nesnenin ID değerini almak için kullanılan fonksiyon.
     private readonly Func<T, int> _getId;
 
-    // JSON dosyasının okunabilir şekilde yazılmasını sağlar.
+    // Aynı repository nesnesindeki eşzamanlı işlemleri kontrol eder.
+    private readonly object _syncLock = new();
+
     private readonly JsonSerializerOptions _options = new() { WriteIndented = true };
 
     public JsonRepository(string dataDirectory, string fileName, Func<T, int> getId)
     {
-        // Veri klasörü yoksa oluşturulur.
         Directory.CreateDirectory(dataDirectory);
 
         _filePath = Path.Combine(dataDirectory, fileName);
         _getId = getId;
     }
 
-    // JSON dosyasındaki tüm kayıtları okur.
+    // JSON dosyasından kayıtları yükler.
     private List<T> Load()
     {
-        // İlk çalıştırmada dosya yoksa boş liste döndürür.
-        if (!File.Exists(_filePath))
-            return new List<T>();
-
         try
         {
             string json = File.ReadAllText(_filePath);
 
-            var items = JsonSerializer.Deserialize<List<T>>(json, _options);
+            var records = JsonSerializer.Deserialize<List<T>>(json, _options);
 
-            if (items is null)
-                throw new InvalidDataException("Invalid JSON data.");
+            if (records is null)
+                throw new InvalidDataException("JSON data cannot be null.");
 
-            // Aynı ID'ye sahip kayıtların bulunmasını engeller.
-            if (items.GroupBy(_getId).Any(g => g.Count() > 1))
-                throw new InvalidDataException("Duplicate IDs detected.");
+            ValidateRecords(records);
 
-            return items;
+            return records;
         }
-        catch (JsonException ex)
+        catch (FileNotFoundException)
         {
-            // Bozuk dosya boş liste olarak kabul edilmez.
-            // Böylece mevcut verilerin üzerine yazılmaz.
-            throw new InvalidDataException("JSON file is corrupted.", ex);
+            // İlk çalıştırmada dosya yoksa boş liste döndürür.
+            return new List<T>();
+        }
+        catch (JsonException exception)
+        {
+            // Bozuk JSON dosyasını boş veri olarak kabul etmez.
+            throw new InvalidDataException("JSON file is corrupted.", exception);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new IOException("Access to the data file is denied.", exception);
         }
     }
 
-    // Verileri güvenli şekilde JSON dosyasına kaydeder.
-    private void Save(List<T> items)
+    // Kayıtların temel veri bütünlüğünü kontrol eder.
+    private void ValidateRecords(List<T> records)
     {
-        string tempPath = _filePath + ".tmp";
+        if (records.Any(record => record is null))
+            throw new InvalidDataException("Null records are not allowed.");
+
+        if (records.Any(record => _getId(record) <= 0))
+            throw new InvalidDataException("Invalid record ID detected.");
+
+        bool duplicateExists = records
+            .GroupBy(record => _getId(record))
+            .Any(group => group.Count() > 1);
+
+        if (duplicateExists)
+            throw new InvalidDataException("Duplicate IDs detected.");
+    }
+
+    // Kayıtları geçici dosya ve backup kullanarak saklar.
+    private void Save(List<T> records)
+    {
+        ValidateRecords(records);
+
+        string temporaryPath = _filePath + ".tmp";
         string backupPath = _filePath + ".bak";
 
         try
         {
-            string json = JsonSerializer.Serialize(items, _options);
+            string json = JsonSerializer.Serialize(records, _options);
 
             // Önce geçici dosyaya yazılır.
-            File.WriteAllText(tempPath, json);
+            File.WriteAllText(temporaryPath, json);
 
             // Mevcut dosyanın yedeği alınır.
             if (File.Exists(_filePath))
             {
-                File.Copy(_filePath, backupPath, true);
+                File.Copy(_filePath, backupPath, overwrite: true);
             }
 
             // Geçici dosya asıl dosyanın yerine geçirilir.
-            File.Move(tempPath, _filePath, true);
+            File.Move(temporaryPath, _filePath, overwrite: true);
         }
         finally
         {
-            // İşlem sonunda geçici dosya temizlenir.
-            if (File.Exists(tempPath))
-                File.Delete(tempPath);
+            // İşlem tamamlandığında geçici dosya temizlenir.
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
         }
     }
 
     // Tüm kayıtları getirir.
     public IReadOnlyList<T> GetAll()
     {
-        return Load().AsReadOnly();
+        lock (_syncLock)
+        {
+            return Load().AsReadOnly();
+        }
     }
 
     // ID üzerinden kayıt arar.
     public T? GetById(int id)
     {
-        return Load().FirstOrDefault(item => _getId(item) == id);
+        lock (_syncLock)
+        {
+            return Load().FirstOrDefault(record => _getId(record) == id);
+        }
     }
 
     // Yeni kayıt ekler.
     public void Add(T entity)
     {
-        var items = Load();
+        ArgumentNullException.ThrowIfNull(entity);
 
-        // Benzersiz ID kontrolü yapılır.
-        if (items.Any(item => _getId(item) == _getId(entity)))
+        lock (_syncLock)
         {
-            throw new InvalidOperationException("An item with this ID already exists.");
-        }
+            var records = Load();
 
-        items.Add(entity);
-        Save(items);
+            if (records.Any(record => _getId(record) == _getId(entity)))
+            {
+                throw new InvalidOperationException("Record ID already exists.");
+            }
+
+            records.Add(entity);
+
+            Save(records);
+        }
     }
 
     // Mevcut kaydı günceller.
     public void Update(T entity)
     {
-        var items = Load();
+        ArgumentNullException.ThrowIfNull(entity);
 
-        int index = items.FindIndex(item => _getId(item) == _getId(entity));
+        lock (_syncLock)
+        {
+            var records = Load();
 
-        if (index == -1)
-            throw new KeyNotFoundException("Item not found.");
+            int index = records.FindIndex(record => _getId(record) == _getId(entity));
 
-        items[index] = entity;
-        Save(items);
+            if (index < 0)
+                throw new KeyNotFoundException("Record not found.");
+
+            records[index] = entity;
+
+            Save(records);
+        }
     }
 
     // ID üzerinden kayıt siler.
     public void Delete(int id)
     {
-        var items = Load();
+        lock (_syncLock)
+        {
+            var records = Load();
 
-        int removed = items.RemoveAll(item => _getId(item) == id);
+            int index = records.FindIndex(record => _getId(record) == id);
 
-        if (removed == 0)
-            throw new KeyNotFoundException("Item not found.");
+            if (index < 0)
+                throw new KeyNotFoundException("Record not found.");
 
-        Save(items);
+            records.RemoveAt(index);
+
+            Save(records);
+        }
     }
 }

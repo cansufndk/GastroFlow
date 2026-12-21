@@ -51,6 +51,8 @@ public static class DependencyInjection
         services.AddScoped<OrderService>();
         services.AddScoped<OrderPricingService>();
         services.AddScoped<ReportService>();
+        // Veri bütünlüğü kontrol servisini sisteme kaydeder.
+        services.AddScoped<DataIntegrityService>();
 
         return services;
     }
