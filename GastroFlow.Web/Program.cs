@@ -1,10 +1,19 @@
+using GastroFlow.Persistence;
 using GastroFlow.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+// JSON dosyalarının saklanacağı klasörü belirler.
+var configuredPath = builder.Configuration["GastroFlow:DataDirectory"] ?? "../Data";
+
+// Göreceli klasör yolunu tam dosya yoluna dönüştürür.
+var dataDirectory = Path.GetFullPath(configuredPath, builder.Environment.ContentRootPath);
+
+// Repository ve Application servislerini sisteme bağlar.
+builder.Services.AddGastroFlow(dataDirectory);
 
 var app = builder.Build();
 
@@ -21,7 +30,6 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.Run();
