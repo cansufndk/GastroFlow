@@ -1,0 +1,274 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="17f18014-c939-4382-9961-b63b0cc1177b" name="@cansus-MacBook-Pro 2026-12-21 16:43:48" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-21T16:43:48.4253670+03:00" queuing="2026-12-21T16:43:48.4253670+03:00" start="2026-12-21T16:43:47.8956830+03:00" finish="2026-12-21T16:43:48.4683840+03:00" />
+  <TestSettings name="default" id="18bf0c47-3ee8-4674-95df-7551686fe1b7">
+    <Deployment runDeploymentRoot="_cansus-MacBook-Pro_2026-12-21_16_43_48" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="7960b6d6-892d-44c8-8537-bf441236e5b5" testId="973b6c21-7ee9-4538-b36b-4f80d57fb797" testName="GastroFlow.OOP.Tests.MenuItemTests.Food_RejectsInvalidPrice(price: -5)" computerName="cansus-MacBook-Pro" duration="00:00:00.0001131" startTime="2026-12-21T16:43:48.3769730+03:00" endTime="2026-12-21T16:43:48.3770300+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7960b6d6-892d-44c8-8537-bf441236e5b5" />
+    <UnitTestResult executionId="560d10c5-027e-421f-84e8-56866dc08062" testId="49a83956-7255-3ffc-fd8f-06d2df3107d3" testName="GastroFlow.OOP.Tests.OrderTests.Cancel_ChangesOrderStatus" computerName="cansus-MacBook-Pro" duration="00:00:00.0000581" startTime="2026-12-21T16:43:48.3997130+03:00" endTime="2026-12-21T16:43:48.3997470+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="560d10c5-027e-421f-84e8-56866dc08062" />
+    <UnitTestResult executionId="74f32cb8-61fe-4e20-b08c-6e3a4a62ff6f" testId="d3a6bdc3-9163-5ae4-ed1f-9ba24be04027" testName="GastroFlow.OOP.Tests.OrderTests.OrderItem_PreservesOriginalPrice" computerName="cansus-MacBook-Pro" duration="00:00:00.0000753" startTime="2026-12-21T16:43:48.3781630+03:00" endTime="2026-12-21T16:43:48.3781970+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="74f32cb8-61fe-4e20-b08c-6e3a4a62ff6f" />
+    <UnitTestResult executionId="d485a418-dae5-4380-89ad-d9a76b501264" testId="b163854d-d7d0-1a62-5c38-6d8214340267" testName="GastroFlow.OOP.Tests.PersistenceTests.MenuItems_RoundTrip_PreservesConcreteTypes" computerName="cansus-MacBook-Pro" duration="00:00:00.0029391" startTime="2026-12-21T16:43:48.4238140+03:00" endTime="2026-12-21T16:43:48.4267060+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d485a418-dae5-4380-89ad-d9a76b501264" />
+    <UnitTestResult executionId="f032ed30-a09a-498d-b4a5-0b3ca525d8de" testId="1efbc142-0f1b-f151-981d-73573acd2eb3" testName="GastroFlow.OOP.Tests.MenuItemTests.MenuItems_SupportPolymorphism" computerName="cansus-MacBook-Pro" duration="00:00:00.0011578" startTime="2026-12-21T16:43:48.3973910+03:00" endTime="2026-12-21T16:43:48.3977370+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f032ed30-a09a-498d-b4a5-0b3ca525d8de" />
+    <UnitTestResult executionId="445c45bf-89ce-4066-8293-09cadf6ee6cd" testId="fc22a1c8-e46f-eb59-c354-87d1c68690a9" testName="GastroFlow.OOP.Tests.PersistenceTests.Integrity_MissingMenuItem_IsRejected" computerName="cansus-MacBook-Pro" duration="00:00:00.0056418" startTime="2026-12-21T16:43:48.4106880+03:00" endTime="2026-12-21T16:43:48.4161980+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="445c45bf-89ce-4066-8293-09cadf6ee6cd" />
+    <UnitTestResult executionId="d306aab4-54b5-47f8-8bf7-c1187223195e" testId="c19f63c9-95c9-1c28-d5c5-ff2b48261847" testName="GastroFlow.OOP.Tests.MenuItemTests.UpdatePrice_InvalidPrice_PreservesOldPrice" computerName="cansus-MacBook-Pro" duration="00:00:00.0001258" startTime="2026-12-21T16:43:48.3961960+03:00" endTime="2026-12-21T16:43:48.3963350+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d306aab4-54b5-47f8-8bf7-c1187223195e" />
+    <UnitTestResult executionId="0abf88d4-a88d-4fd7-9b5c-88a1f845ead7" testId="22f22206-dd9c-c87d-3356-781b74f1e4b4" testName="GastroFlow.OOP.Tests.PersistenceTests.MissingFile_ReturnsEmptyCollection" computerName="cansus-MacBook-Pro" duration="00:00:00.0003038" startTime="2026-12-21T16:43:48.4290930+03:00" endTime="2026-12-21T16:43:48.4293660+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0abf88d4-a88d-4fd7-9b5c-88a1f845ead7" />
+    <UnitTestResult executionId="18facc64-a633-4d21-8f89-ff45ae881362" testId="a63755e6-fa3c-ebf8-0a5f-a985ffa86712" testName="GastroFlow.OOP.Tests.OrderTests.AddItem_RejectsInvalidQuantity" computerName="cansus-MacBook-Pro" duration="00:00:00.0000952" startTime="2026-12-21T16:43:48.3978580+03:00" endTime="2026-12-21T16:43:48.3978880+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="18facc64-a633-4d21-8f89-ff45ae881362" />
+    <UnitTestResult executionId="747e3f54-a6c2-4f75-add8-521237bde3ce" testId="47376604-0e51-c401-69fe-b2191ee64c5e" testName="GastroFlow.OOP.Tests.MenuItemTests.SetAvailability_DisablesProduct" computerName="cansus-MacBook-Pro" duration="00:00:00.0001303" startTime="2026-12-21T16:43:48.3777630+03:00" endTime="2026-12-21T16:43:48.3777980+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="747e3f54-a6c2-4f75-add8-521237bde3ce" />
+    <UnitTestResult executionId="5d0957eb-620a-42be-8308-ba83bc55360b" testId="c02fa3d9-8395-5bb1-14d2-b64428b8988e" testName="GastroFlow.OOP.Tests.DiscountTests.CategoryDiscount_AffectsOnlySelectedCategory" computerName="cansus-MacBook-Pro" duration="00:00:00.0005196" startTime="2026-12-21T16:43:48.3959650+03:00" endTime="2026-12-21T16:43:48.3962270+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5d0957eb-620a-42be-8308-ba83bc55360b" />
+    <UnitTestResult executionId="86967f7f-93f2-48ea-8a66-dcd0e246c420" testId="bbe75dae-9bbb-4a87-6a8c-24729101340d" testName="GastroFlow.OOP.Tests.OrderTests.AddItem_CalculatesCorrectTotal" computerName="cansus-MacBook-Pro" duration="00:00:00.0066923" startTime="2026-12-21T16:43:48.3634370+03:00" endTime="2026-12-21T16:43:48.3779950+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="86967f7f-93f2-48ea-8a66-dcd0e246c420" />
+    <UnitTestResult executionId="f3069b06-463c-47cf-a058-98b26d1fb13e" testId="2b36b63a-7a55-1807-783b-74055fcdacbd" testName="GastroFlow.OOP.Tests.MenuItemTests.Food_RejectsInvalidPrice(price: 0)" computerName="cansus-MacBook-Pro" duration="00:00:00.0035973" startTime="2026-12-21T16:43:48.3634840+03:00" endTime="2026-12-21T16:43:48.3706390+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f3069b06-463c-47cf-a058-98b26d1fb13e" />
+    <UnitTestResult executionId="d782178e-4171-40d0-9edc-2861c556426c" testId="7f0160b1-e5ea-b51e-0c22-f1d468dc6dae" testName="GastroFlow.OOP.Tests.DiscountTests.PercentageDiscount_RejectsInvalidRate(rate: -10)" computerName="cansus-MacBook-Pro" duration="00:00:00.0001065" startTime="2026-12-21T16:43:48.3956400+03:00" endTime="2026-12-21T16:43:48.3956770+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d782178e-4171-40d0-9edc-2861c556426c" />
+    <UnitTestResult executionId="d8a69d76-3897-4b04-be3d-894c85995d20" testId="6eaac6c2-b148-8f2d-6e09-36268bdc7114" testName="GastroFlow.OOP.Tests.OrderTests.Order_StartsWithPendingStatus" computerName="cansus-MacBook-Pro" duration="00:00:00.0000669" startTime="2026-12-21T16:43:48.3996040+03:00" endTime="2026-12-21T16:43:48.3996360+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d8a69d76-3897-4b04-be3d-894c85995d20" />
+    <UnitTestResult executionId="d5b1bdc7-0e40-4edd-9753-fd846c7e11d3" testId="547c4da5-40d7-dbe5-2c9c-ca3a11376c56" testName="GastroFlow.OOP.Tests.PersistenceTests.Delete_RemovesStoredRecord" computerName="cansus-MacBook-Pro" duration="00:00:00.0253784" startTime="2026-12-21T16:43:48.3634650+03:00" endTime="2026-12-21T16:43:48.4001220+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d5b1bdc7-0e40-4edd-9753-fd846c7e11d3" />
+    <UnitTestResult executionId="82f883f0-d560-42f9-a15f-139230fadd19" testId="b792f08a-fe60-465c-760f-6844963341ae" testName="GastroFlow.OOP.Tests.PersistenceTests.Update_CreatesBackup" computerName="cansus-MacBook-Pro" duration="00:00:00.0014541" startTime="2026-12-21T16:43:48.4268270+03:00" endTime="2026-12-21T16:43:48.4281970+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="82f883f0-d560-42f9-a15f-139230fadd19" />
+    <UnitTestResult executionId="45a385ea-de40-418c-b413-5b805341fdbb" testId="0ed05292-8ec6-e301-e857-fc28d5271542" testName="GastroFlow.OOP.Tests.PersistenceTests.Add_RejectsDuplicateId" computerName="cansus-MacBook-Pro" duration="00:00:00.0009638" startTime="2026-12-21T16:43:48.4201100+03:00" endTime="2026-12-21T16:43:48.4206310+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="45a385ea-de40-418c-b413-5b805341fdbb" />
+    <UnitTestResult executionId="45c5e703-bbb5-4900-af65-71d22933b4d6" testId="49912ca1-e1a5-ca35-5a87-d5e9c156414c" testName="GastroFlow.OOP.Tests.PersistenceTests.InvalidDomainData_IsRejected" computerName="cansus-MacBook-Pro" duration="00:00:00.0005648" startTime="2026-12-21T16:43:48.4002020+03:00" endTime="2026-12-21T16:43:48.4002550+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="45c5e703-bbb5-4900-af65-71d22933b4d6" />
+    <UnitTestResult executionId="f2c452e9-d55c-4a77-96a1-59cf8b0666d7" testId="7e28a9ce-e863-6519-9b6f-bb0987b186d1" testName="GastroFlow.OOP.Tests.OrderTests.StartPreparing_RejectsEmptyOrder" computerName="cansus-MacBook-Pro" duration="00:00:00.0016347" startTime="2026-12-21T16:43:48.3979560+03:00" endTime="2026-12-21T16:43:48.3988530+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f2c452e9-d55c-4a77-96a1-59cf8b0666d7" />
+    <UnitTestResult executionId="d96f652a-aa21-463a-9898-32e27b4ae10b" testId="eb6cb80a-fb1b-ab12-cd2a-2d9bda8ff03f" testName="GastroFlow.OOP.Tests.PersistenceTests.CorruptedJson_RejectsReadAndWrite" computerName="cansus-MacBook-Pro" duration="00:00:00.0009162" startTime="2026-12-21T16:43:48.4187690+03:00" endTime="2026-12-21T16:43:48.4196260+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d96f652a-aa21-463a-9898-32e27b4ae10b" />
+    <UnitTestResult executionId="da820f0b-4722-4d62-a06e-1028a729a851" testId="24615582-ec97-3e99-a288-4db235031047" testName="GastroFlow.OOP.Tests.OrderTests.RemoveItem_UpdatesTotal" computerName="cansus-MacBook-Pro" duration="00:00:00.0003386" startTime="2026-12-21T16:43:48.3974990+03:00" endTime="2026-12-21T16:43:48.3975300+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="da820f0b-4722-4d62-a06e-1028a729a851" />
+    <UnitTestResult executionId="7c72d921-d3da-4e47-bff6-73ee575ac8fd" testId="b1a2997f-d9cb-c239-ded2-8d5347475722" testName="GastroFlow.OOP.Tests.PersistenceTests.Integrity_ValidRelationships_AreAccepted" computerName="cansus-MacBook-Pro" duration="00:00:00.0190390" startTime="2026-12-21T16:43:48.4003380+03:00" endTime="2026-12-21T16:43:48.4104860+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7c72d921-d3da-4e47-bff6-73ee575ac8fd" />
+    <UnitTestResult executionId="ffe859f2-f226-4cda-a8b0-6d05e7f02079" testId="851a50b9-4c50-bd56-8508-72db2afea8c0" testName="GastroFlow.OOP.Tests.DiscountTests.Strategies_ProduceDifferentTotals" computerName="cansus-MacBook-Pro" duration="00:00:00.0020699" startTime="2026-12-21T16:43:48.3963030+03:00" endTime="2026-12-21T16:43:48.3979880+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ffe859f2-f226-4cda-a8b0-6d05e7f02079" />
+    <UnitTestResult executionId="3bfd66e2-2ee3-4457-aff2-a80aba61cdc9" testId="835490c9-6a98-7daf-bb06-ab9eedacc9da" testName="GastroFlow.OOP.Tests.MenuItemTests.UpdatePrice_ChangesProductPrice" computerName="cansus-MacBook-Pro" duration="00:00:00.0000664" startTime="2026-12-21T16:43:48.3972760+03:00" endTime="2026-12-21T16:43:48.3973110+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3bfd66e2-2ee3-4457-aff2-a80aba61cdc9" />
+    <UnitTestResult executionId="dfaa8753-6280-4968-a759-c62935e114cf" testId="f43635e6-0d90-c49d-b5f0-f2a204db6ab9" testName="GastroFlow.OOP.Tests.PersistenceTests.Save_RemovesTemporaryFile" computerName="cansus-MacBook-Pro" duration="00:00:00.0007048" startTime="2026-12-21T16:43:48.4230850+03:00" endTime="2026-12-21T16:43:48.4237300+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dfaa8753-6280-4968-a759-c62935e114cf" />
+    <UnitTestResult executionId="eb40dbbf-5085-4297-a13f-4552933b84e5" testId="0a8b8930-6d95-9941-29d6-a0a58c4b7423" testName="GastroFlow.OOP.Tests.MenuItemTests.Food_RejectsEmptyName" computerName="cansus-MacBook-Pro" duration="00:00:00.0001488" startTime="2026-12-21T16:43:48.3960820+03:00" endTime="2026-12-21T16:43:48.3961160+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eb40dbbf-5085-4297-a13f-4552933b84e5" />
+    <UnitTestResult executionId="56b1f2ea-3d23-4da8-a00b-3dd4e1aebcc5" testId="6c2893a8-d059-0a7b-be05-01dab93dab1f" testName="GastroFlow.OOP.Tests.DiscountTests.AddItem_ResetsExistingDiscount" computerName="cansus-MacBook-Pro" duration="00:00:00.0001217" startTime="2026-12-21T16:43:48.3781270+03:00" endTime="2026-12-21T16:43:48.3954310+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="56b1f2ea-3d23-4da8-a00b-3dd4e1aebcc5" />
+    <UnitTestResult executionId="7fd9dc5d-0fcc-4466-a574-df9e886ce63f" testId="54c9d080-1039-785a-c815-b809a6e23957" testName="GastroFlow.OOP.Tests.PersistenceTests.Update_PersistsChanges" computerName="cansus-MacBook-Pro" duration="00:00:00.0024283" startTime="2026-12-21T16:43:48.4162970+03:00" endTime="2026-12-21T16:43:48.4186740+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7fd9dc5d-0fcc-4466-a574-df9e886ce63f" />
+    <UnitTestResult executionId="6d8043ed-46cb-4bf0-9ec4-8eda18bca3dc" testId="82936e42-881b-8a26-9675-59a32b223791" testName="GastroFlow.OOP.Tests.DiscountTests.PercentageDiscount_CalculatesCorrectTotal" computerName="cansus-MacBook-Pro" duration="00:00:00.0066301" startTime="2026-12-21T16:43:48.3625450+03:00" endTime="2026-12-21T16:43:48.3779590+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6d8043ed-46cb-4bf0-9ec4-8eda18bca3dc" />
+    <UnitTestResult executionId="ebd16eb6-a628-4a8a-a9d8-5b8bc5e08623" testId="406e5a4a-9658-7e45-b341-f093d392945d" testName="GastroFlow.OOP.Tests.OrderTests.Order_CompletesSuccessfully" computerName="cansus-MacBook-Pro" duration="00:00:00.0000582" startTime="2026-12-21T16:43:48.3994600+03:00" endTime="2026-12-21T16:43:48.3995070+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ebd16eb6-a628-4a8a-a9d8-5b8bc5e08623" />
+    <UnitTestResult executionId="fd72b95e-9e37-4bbf-af71-a05cb36a3deb" testId="9d8afacb-cbfb-9e25-b0a4-e141cb8963ab" testName="GastroFlow.OOP.Tests.OrderTests.CompletedOrder_RejectsModification" computerName="cansus-MacBook-Pro" duration="00:00:00.0002159" startTime="2026-12-21T16:43:48.3976030+03:00" endTime="2026-12-21T16:43:48.3976350+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fd72b95e-9e37-4bbf-af71-a05cb36a3deb" />
+    <UnitTestResult executionId="aff0c263-509b-4f97-8796-95b8f256a99c" testId="2ebc0ce3-1f23-c733-ddab-b65753b0bba4" testName="GastroFlow.OOP.Tests.OrderTests.AddItem_RejectsUnavailableProduct" computerName="cansus-MacBook-Pro" duration="00:00:00.0012713" startTime="2026-12-21T16:43:48.3953710+03:00" endTime="2026-12-21T16:43:48.3974240+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aff0c263-509b-4f97-8796-95b8f256a99c" />
+    <UnitTestResult executionId="32370dba-0361-40b8-a0eb-dd0309da4cba" testId="63d5cff0-cb3f-26a1-bfee-b6bc13c4e324" testName="GastroFlow.OOP.Tests.PersistenceTests.Integrity_MissingCategory_IsRejected" computerName="cansus-MacBook-Pro" duration="00:00:00.0007816" startTime="2026-12-21T16:43:48.4282770+03:00" endTime="2026-12-21T16:43:48.4290210+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="32370dba-0361-40b8-a0eb-dd0309da4cba" />
+    <UnitTestResult executionId="7f4ec208-c863-4b90-be54-f67bb6ebea5c" testId="c178ff41-f6d5-3ba2-7c24-30c1bf68c41c" testName="GastroFlow.OOP.Tests.OrderTests.PreparingOrder_CannotBecomeEmpty" computerName="cansus-MacBook-Pro" duration="00:00:00.0005546" startTime="2026-12-21T16:43:48.3977060+03:00" endTime="2026-12-21T16:43:48.3977860+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7f4ec208-c863-4b90-be54-f67bb6ebea5c" />
+    <UnitTestResult executionId="8cd178f9-2d71-4f06-83ac-6db15d411c63" testId="e0be92dd-7fc2-48e5-8b5f-8cfbb3605905" testName="GastroFlow.OOP.Tests.PersistenceTests.Order_RoundTrip_PreservesRelationships" computerName="cansus-MacBook-Pro" duration="00:00:00.0014600" startTime="2026-12-21T16:43:48.4207290+03:00" endTime="2026-12-21T16:43:48.4221220+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8cd178f9-2d71-4f06-83ac-6db15d411c63" />
+    <UnitTestResult executionId="c1492a72-342e-4f0b-a221-6c70f1680601" testId="5583d0e0-bbf8-10f8-1dc8-489c8ff51149" testName="GastroFlow.OOP.Tests.MenuItemTests.Food_CreatesValidMenuItem" computerName="cansus-MacBook-Pro" duration="00:00:00.0020569" startTime="2026-12-21T16:43:48.3779250+03:00" endTime="2026-12-21T16:43:48.3959990+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c1492a72-342e-4f0b-a221-6c70f1680601" />
+    <UnitTestResult executionId="4612f3b1-763a-46ad-b3f3-66811f19faca" testId="8c7709b7-0626-9765-ef19-5e70a5219adc" testName="GastroFlow.OOP.Tests.PersistenceTests.StoredDuplicateIds_AreRejected" computerName="cansus-MacBook-Pro" duration="00:00:00.0006632" startTime="2026-12-21T16:43:48.4294630+03:00" endTime="2026-12-21T16:43:48.4300580+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4612f3b1-763a-46ad-b3f3-66811f19faca" />
+    <UnitTestResult executionId="28bc6389-e84c-4ef7-ae79-09f71a644a36" testId="575c18cc-4531-17be-208a-2cba6d04b163" testName="GastroFlow.OOP.Tests.DiscountTests.PercentageDiscount_RejectsInvalidRate(rate: 101)" computerName="cansus-MacBook-Pro" duration="00:00:00.0001011" startTime="2026-12-21T16:43:48.3957400+03:00" endTime="2026-12-21T16:43:48.3957740+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="28bc6389-e84c-4ef7-ae79-09f71a644a36" />
+    <UnitTestResult executionId="b8fa1fb1-7f3e-4110-8afe-c4e417d9a1b3" testId="04a7134e-171e-a95c-ef85-570e9daa62a6" testName="GastroFlow.OOP.Tests.DiscountTests.NoDiscount_PreservesTotal" computerName="cansus-MacBook-Pro" duration="00:00:00.0001376" startTime="2026-12-21T16:43:48.3958540+03:00" endTime="2026-12-21T16:43:48.3958890+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b8fa1fb1-7f3e-4110-8afe-c4e417d9a1b3" />
+    <UnitTestResult executionId="35b11c07-276d-4591-abb3-65316dfe8c86" testId="ef8f5443-4e75-2470-5c09-95cb8c4dc693" testName="GastroFlow.OOP.Tests.PersistenceTests.Category_RoundTrip_PreservesData" computerName="cansus-MacBook-Pro" duration="00:00:00.0008240" startTime="2026-12-21T16:43:48.4222100+03:00" endTime="2026-12-21T16:43:48.4229820+03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="35b11c07-276d-4591-abb3-65316dfe8c86" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.UpdatePrice_InvalidPrice_PreservesOldPrice" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="c19f63c9-95c9-1c28-d5c5-ff2b48261847">
+      <Execution id="d306aab4-54b5-47f8-8bf7-c1187223195e" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="UpdatePrice_InvalidPrice_PreservesOldPrice" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Order_RoundTrip_PreservesRelationships" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="e0be92dd-7fc2-48e5-8b5f-8cfbb3605905">
+      <Execution id="8cd178f9-2d71-4f06-83ac-6db15d411c63" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Order_RoundTrip_PreservesRelationships" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.CompletedOrder_RejectsModification" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="9d8afacb-cbfb-9e25-b0a4-e141cb8963ab">
+      <Execution id="fd72b95e-9e37-4bbf-af71-a05cb36a3deb" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="CompletedOrder_RejectsModification" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.OrderItem_PreservesOriginalPrice" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="d3a6bdc3-9163-5ae4-ed1f-9ba24be04027">
+      <Execution id="74f32cb8-61fe-4e20-b08c-6e3a4a62ff6f" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="OrderItem_PreservesOriginalPrice" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Integrity_MissingCategory_IsRejected" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="63d5cff0-cb3f-26a1-bfee-b6bc13c4e324">
+      <Execution id="32370dba-0361-40b8-a0eb-dd0309da4cba" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Integrity_MissingCategory_IsRejected" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.Order_StartsWithPendingStatus" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="6eaac6c2-b148-8f2d-6e09-36268bdc7114">
+      <Execution id="d8a69d76-3897-4b04-be3d-894c85995d20" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="Order_StartsWithPendingStatus" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.SetAvailability_DisablesProduct" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="47376604-0e51-c401-69fe-b2191ee64c5e">
+      <Execution id="747e3f54-a6c2-4f75-add8-521237bde3ce" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="SetAvailability_DisablesProduct" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Update_CreatesBackup" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="b792f08a-fe60-465c-760f-6844963341ae">
+      <Execution id="82f883f0-d560-42f9-a15f-139230fadd19" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Update_CreatesBackup" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Delete_RemovesStoredRecord" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="547c4da5-40d7-dbe5-2c9c-ca3a11376c56">
+      <Execution id="d5b1bdc7-0e40-4edd-9753-fd846c7e11d3" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Delete_RemovesStoredRecord" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Update_PersistsChanges" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="54c9d080-1039-785a-c815-b809a6e23957">
+      <Execution id="7fd9dc5d-0fcc-4466-a574-df9e886ce63f" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Update_PersistsChanges" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.AddItem_CalculatesCorrectTotal" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="bbe75dae-9bbb-4a87-6a8c-24729101340d">
+      <Execution id="86967f7f-93f2-48ea-8a66-dcd0e246c420" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="AddItem_CalculatesCorrectTotal" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.AddItem_RejectsInvalidQuantity" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="a63755e6-fa3c-ebf8-0a5f-a985ffa86712">
+      <Execution id="18facc64-a633-4d21-8f89-ff45ae881362" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="AddItem_RejectsInvalidQuantity" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.StartPreparing_RejectsEmptyOrder" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="7e28a9ce-e863-6519-9b6f-bb0987b186d1">
+      <Execution id="f2c452e9-d55c-4a77-96a1-59cf8b0666d7" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="StartPreparing_RejectsEmptyOrder" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.StoredDuplicateIds_AreRejected" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="8c7709b7-0626-9765-ef19-5e70a5219adc">
+      <Execution id="4612f3b1-763a-46ad-b3f3-66811f19faca" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="StoredDuplicateIds_AreRejected" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.MenuItems_RoundTrip_PreservesConcreteTypes" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="b163854d-d7d0-1a62-5c38-6d8214340267">
+      <Execution id="d485a418-dae5-4380-89ad-d9a76b501264" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="MenuItems_RoundTrip_PreservesConcreteTypes" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Add_RejectsDuplicateId" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="0ed05292-8ec6-e301-e857-fc28d5271542">
+      <Execution id="45a385ea-de40-418c-b413-5b805341fdbb" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Add_RejectsDuplicateId" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.Food_RejectsEmptyName" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="0a8b8930-6d95-9941-29d6-a0a58c4b7423">
+      <Execution id="eb40dbbf-5085-4297-a13f-4552933b84e5" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="Food_RejectsEmptyName" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Integrity_MissingMenuItem_IsRejected" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="fc22a1c8-e46f-eb59-c354-87d1c68690a9">
+      <Execution id="445c45bf-89ce-4066-8293-09cadf6ee6cd" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Integrity_MissingMenuItem_IsRejected" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.RemoveItem_UpdatesTotal" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="24615582-ec97-3e99-a288-4db235031047">
+      <Execution id="da820f0b-4722-4d62-a06e-1028a729a851" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="RemoveItem_UpdatesTotal" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.Strategies_ProduceDifferentTotals" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="851a50b9-4c50-bd56-8508-72db2afea8c0">
+      <Execution id="ffe859f2-f226-4cda-a8b0-6d05e7f02079" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="Strategies_ProduceDifferentTotals" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.InvalidDomainData_IsRejected" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="49912ca1-e1a5-ca35-5a87-d5e9c156414c">
+      <Execution id="45c5e703-bbb5-4900-af65-71d22933b4d6" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="InvalidDomainData_IsRejected" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.MenuItems_SupportPolymorphism" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="1efbc142-0f1b-f151-981d-73573acd2eb3">
+      <Execution id="f032ed30-a09a-498d-b4a5-0b3ca525d8de" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="MenuItems_SupportPolymorphism" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Integrity_ValidRelationships_AreAccepted" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="b1a2997f-d9cb-c239-ded2-8d5347475722">
+      <Execution id="7c72d921-d3da-4e47-bff6-73ee575ac8fd" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Integrity_ValidRelationships_AreAccepted" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.UpdatePrice_ChangesProductPrice" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="835490c9-6a98-7daf-bb06-ab9eedacc9da">
+      <Execution id="3bfd66e2-2ee3-4457-aff2-a80aba61cdc9" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="UpdatePrice_ChangesProductPrice" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.CorruptedJson_RejectsReadAndWrite" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="eb6cb80a-fb1b-ab12-cd2a-2d9bda8ff03f">
+      <Execution id="d96f652a-aa21-463a-9898-32e27b4ae10b" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="CorruptedJson_RejectsReadAndWrite" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.PreparingOrder_CannotBecomeEmpty" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="c178ff41-f6d5-3ba2-7c24-30c1bf68c41c">
+      <Execution id="7f4ec208-c863-4b90-be54-f67bb6ebea5c" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="PreparingOrder_CannotBecomeEmpty" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.Order_CompletesSuccessfully" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="406e5a4a-9658-7e45-b341-f093d392945d">
+      <Execution id="ebd16eb6-a628-4a8a-a9d8-5b8bc5e08623" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="Order_CompletesSuccessfully" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.PercentageDiscount_RejectsInvalidRate(rate: 101)" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="575c18cc-4531-17be-208a-2cba6d04b163">
+      <Execution id="28bc6389-e84c-4ef7-ae79-09f71a644a36" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="PercentageDiscount_RejectsInvalidRate" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.PercentageDiscount_RejectsInvalidRate(rate: -10)" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="7f0160b1-e5ea-b51e-0c22-f1d468dc6dae">
+      <Execution id="d782178e-4171-40d0-9edc-2861c556426c" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="PercentageDiscount_RejectsInvalidRate" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.NoDiscount_PreservesTotal" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="04a7134e-171e-a95c-ef85-570e9daa62a6">
+      <Execution id="b8fa1fb1-7f3e-4110-8afe-c4e417d9a1b3" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="NoDiscount_PreservesTotal" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.AddItem_RejectsUnavailableProduct" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="2ebc0ce3-1f23-c733-ddab-b65753b0bba4">
+      <Execution id="aff0c263-509b-4f97-8796-95b8f256a99c" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="AddItem_RejectsUnavailableProduct" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Save_RemovesTemporaryFile" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="f43635e6-0d90-c49d-b5f0-f2a204db6ab9">
+      <Execution id="dfaa8753-6280-4968-a759-c62935e114cf" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Save_RemovesTemporaryFile" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.AddItem_ResetsExistingDiscount" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="6c2893a8-d059-0a7b-be05-01dab93dab1f">
+      <Execution id="56b1f2ea-3d23-4da8-a00b-3dd4e1aebcc5" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="AddItem_ResetsExistingDiscount" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.PercentageDiscount_CalculatesCorrectTotal" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="82936e42-881b-8a26-9675-59a32b223791">
+      <Execution id="6d8043ed-46cb-4bf0-9ec4-8eda18bca3dc" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="PercentageDiscount_CalculatesCorrectTotal" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.DiscountTests.CategoryDiscount_AffectsOnlySelectedCategory" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="c02fa3d9-8395-5bb1-14d2-b64428b8988e">
+      <Execution id="5d0957eb-620a-42be-8308-ba83bc55360b" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.DiscountTests" name="CategoryDiscount_AffectsOnlySelectedCategory" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.Food_RejectsInvalidPrice(price: -5)" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="973b6c21-7ee9-4538-b36b-4f80d57fb797">
+      <Execution id="7960b6d6-892d-44c8-8537-bf441236e5b5" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="Food_RejectsInvalidPrice" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.Category_RoundTrip_PreservesData" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="ef8f5443-4e75-2470-5c09-95cb8c4dc693">
+      <Execution id="35b11c07-276d-4591-abb3-65316dfe8c86" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="Category_RoundTrip_PreservesData" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.OrderTests.Cancel_ChangesOrderStatus" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="49a83956-7255-3ffc-fd8f-06d2df3107d3">
+      <Execution id="560d10c5-027e-421f-84e8-56866dc08062" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.OrderTests" name="Cancel_ChangesOrderStatus" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.Food_RejectsInvalidPrice(price: 0)" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="2b36b63a-7a55-1807-783b-74055fcdacbd">
+      <Execution id="f3069b06-463c-47cf-a058-98b26d1fb13e" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="Food_RejectsInvalidPrice" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.PersistenceTests.MissingFile_ReturnsEmptyCollection" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="22f22206-dd9c-c87d-3356-781b74f1e4b4">
+      <Execution id="0abf88d4-a88d-4fd7-9b5c-88a1f845ead7" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.PersistenceTests" name="MissingFile_ReturnsEmptyCollection" />
+    </UnitTest>
+    <UnitTest name="GastroFlow.OOP.Tests.MenuItemTests.Food_CreatesValidMenuItem" storage="/users/cansufindik/gastroflow/gastroflow.oop.tests/bin/release/net10.0/gastroflow.oop.tests.dll" id="5583d0e0-bbf8-10f8-1dc8-489c8ff51149">
+      <Execution id="c1492a72-342e-4f0b-a221-6c70f1680601" />
+      <TestMethod codeBase="/Users/cansufindik/GastroFlow/GastroFlow.OOP.Tests/bin/Release/net10.0/GastroFlow.OOP.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GastroFlow.OOP.Tests.MenuItemTests" name="Food_CreatesValidMenuItem" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="973b6c21-7ee9-4538-b36b-4f80d57fb797" executionId="7960b6d6-892d-44c8-8537-bf441236e5b5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="49a83956-7255-3ffc-fd8f-06d2df3107d3" executionId="560d10c5-027e-421f-84e8-56866dc08062" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d3a6bdc3-9163-5ae4-ed1f-9ba24be04027" executionId="74f32cb8-61fe-4e20-b08c-6e3a4a62ff6f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b163854d-d7d0-1a62-5c38-6d8214340267" executionId="d485a418-dae5-4380-89ad-d9a76b501264" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1efbc142-0f1b-f151-981d-73573acd2eb3" executionId="f032ed30-a09a-498d-b4a5-0b3ca525d8de" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fc22a1c8-e46f-eb59-c354-87d1c68690a9" executionId="445c45bf-89ce-4066-8293-09cadf6ee6cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c19f63c9-95c9-1c28-d5c5-ff2b48261847" executionId="d306aab4-54b5-47f8-8bf7-c1187223195e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="22f22206-dd9c-c87d-3356-781b74f1e4b4" executionId="0abf88d4-a88d-4fd7-9b5c-88a1f845ead7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a63755e6-fa3c-ebf8-0a5f-a985ffa86712" executionId="18facc64-a633-4d21-8f89-ff45ae881362" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="47376604-0e51-c401-69fe-b2191ee64c5e" executionId="747e3f54-a6c2-4f75-add8-521237bde3ce" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c02fa3d9-8395-5bb1-14d2-b64428b8988e" executionId="5d0957eb-620a-42be-8308-ba83bc55360b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bbe75dae-9bbb-4a87-6a8c-24729101340d" executionId="86967f7f-93f2-48ea-8a66-dcd0e246c420" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2b36b63a-7a55-1807-783b-74055fcdacbd" executionId="f3069b06-463c-47cf-a058-98b26d1fb13e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7f0160b1-e5ea-b51e-0c22-f1d468dc6dae" executionId="d782178e-4171-40d0-9edc-2861c556426c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6eaac6c2-b148-8f2d-6e09-36268bdc7114" executionId="d8a69d76-3897-4b04-be3d-894c85995d20" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="547c4da5-40d7-dbe5-2c9c-ca3a11376c56" executionId="d5b1bdc7-0e40-4edd-9753-fd846c7e11d3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b792f08a-fe60-465c-760f-6844963341ae" executionId="82f883f0-d560-42f9-a15f-139230fadd19" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0ed05292-8ec6-e301-e857-fc28d5271542" executionId="45a385ea-de40-418c-b413-5b805341fdbb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="49912ca1-e1a5-ca35-5a87-d5e9c156414c" executionId="45c5e703-bbb5-4900-af65-71d22933b4d6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7e28a9ce-e863-6519-9b6f-bb0987b186d1" executionId="f2c452e9-d55c-4a77-96a1-59cf8b0666d7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eb6cb80a-fb1b-ab12-cd2a-2d9bda8ff03f" executionId="d96f652a-aa21-463a-9898-32e27b4ae10b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="24615582-ec97-3e99-a288-4db235031047" executionId="da820f0b-4722-4d62-a06e-1028a729a851" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b1a2997f-d9cb-c239-ded2-8d5347475722" executionId="7c72d921-d3da-4e47-bff6-73ee575ac8fd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="851a50b9-4c50-bd56-8508-72db2afea8c0" executionId="ffe859f2-f226-4cda-a8b0-6d05e7f02079" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="835490c9-6a98-7daf-bb06-ab9eedacc9da" executionId="3bfd66e2-2ee3-4457-aff2-a80aba61cdc9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f43635e6-0d90-c49d-b5f0-f2a204db6ab9" executionId="dfaa8753-6280-4968-a759-c62935e114cf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0a8b8930-6d95-9941-29d6-a0a58c4b7423" executionId="eb40dbbf-5085-4297-a13f-4552933b84e5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c2893a8-d059-0a7b-be05-01dab93dab1f" executionId="56b1f2ea-3d23-4da8-a00b-3dd4e1aebcc5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="54c9d080-1039-785a-c815-b809a6e23957" executionId="7fd9dc5d-0fcc-4466-a574-df9e886ce63f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="82936e42-881b-8a26-9675-59a32b223791" executionId="6d8043ed-46cb-4bf0-9ec4-8eda18bca3dc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="406e5a4a-9658-7e45-b341-f093d392945d" executionId="ebd16eb6-a628-4a8a-a9d8-5b8bc5e08623" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9d8afacb-cbfb-9e25-b0a4-e141cb8963ab" executionId="fd72b95e-9e37-4bbf-af71-a05cb36a3deb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2ebc0ce3-1f23-c733-ddab-b65753b0bba4" executionId="aff0c263-509b-4f97-8796-95b8f256a99c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="63d5cff0-cb3f-26a1-bfee-b6bc13c4e324" executionId="32370dba-0361-40b8-a0eb-dd0309da4cba" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c178ff41-f6d5-3ba2-7c24-30c1bf68c41c" executionId="7f4ec208-c863-4b90-be54-f67bb6ebea5c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e0be92dd-7fc2-48e5-8b5f-8cfbb3605905" executionId="8cd178f9-2d71-4f06-83ac-6db15d411c63" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5583d0e0-bbf8-10f8-1dc8-489c8ff51149" executionId="c1492a72-342e-4f0b-a221-6c70f1680601" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8c7709b7-0626-9765-ef19-5e70a5219adc" executionId="4612f3b1-763a-46ad-b3f3-66811f19faca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="575c18cc-4531-17be-208a-2cba6d04b163" executionId="28bc6389-e84c-4ef7-ae79-09f71a644a36" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="04a7134e-171e-a95c-ef85-570e9daa62a6" executionId="b8fa1fb1-7f3e-4110-8afe-c4e417d9a1b3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ef8f5443-4e75-2470-5c09-95cb8c4dc693" executionId="35b11c07-276d-4591-abb3-65316dfe8c86" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="41" executed="41" passed="41" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.05]   Discovering: GastroFlow.OOP.Tests
+[xUnit.net 00:00:00.08]   Discovered:  GastroFlow.OOP.Tests
+[xUnit.net 00:00:00.10]   Starting:    GastroFlow.OOP.Tests
+[xUnit.net 00:00:00.18]   Finished:    GastroFlow.OOP.Tests
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>
