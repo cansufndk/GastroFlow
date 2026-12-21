@@ -2,11 +2,9 @@ using GastroFlow.Domain.Enums;
 
 namespace GastroFlow.Domain.Models;
 
-// Bir restoran siparişini temsil eder.
+// Restoran siparişlerini ve sipariş kurallarını yönetir.
 public class Order
 {
-    // Composition (Bileşim):
-    // Sipariş kendi ürün satırlarını yönetir.
     private readonly List<OrderItem> _items = new();
 
     public int Id { get; }
@@ -14,13 +12,21 @@ public class Order
     public DateTime CreatedAt { get; }
     public OrderStatus Status { get; private set; }
 
-    // Encapsulation:
-    // Liste dışarıdan doğrudan değiştirilemez.
+    // Uygulanan indirimin adı ve tutarı.
+    public string DiscountName { get; private set; } = "No Discount";
+
+    public decimal DiscountAmount { get; private set; }
+
+    // Sipariş ürünlerine sadece okunabilir erişim sağlar.
     public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
 
-    // Siparişteki tüm ürünlerin toplam fiyatı.
+    // İndirim uygulanmadan önceki toplam fiyat.
     public decimal Subtotal => _items.Sum(item => item.TotalPrice);
 
+    // İndirim uygulandıktan sonraki toplam fiyat.
+    public decimal Total => Subtotal - DiscountAmount;
+
+    // Yeni sipariş oluşturur.
     public Order(int id, int tableNumber)
     {
         if (id <= 0)
@@ -35,15 +41,57 @@ public class Order
         Status = OrderStatus.Pending;
     }
 
-    // Siparişe yeni ürün ekler.
+    // Geçmiş siparişleri JSON'dan geri yükler.
+    public Order(
+        int id,
+        int tableNumber,
+        DateTime createdAt,
+        OrderStatus status,
+        IEnumerable<OrderItem> items,
+        string discountName,
+        decimal discountAmount
+    )
+        : this(id, tableNumber)
+    {
+        if (!Enum.IsDefined(status))
+            throw new ArgumentException("Invalid order status.");
+
+        if (createdAt == default)
+            throw new ArgumentException("Invalid order date.");
+
+        CreatedAt = createdAt;
+
+        _items.AddRange(items);
+
+        if (_items.Any(item => item is null))
+            throw new ArgumentException("Invalid order items.");
+
+        if (status == OrderStatus.Completed || status == OrderStatus.Preparing)
+        {
+            EnsureNotEmpty();
+        }
+
+        ValidateDiscount(discountName, discountAmount);
+
+        Status = status;
+        DiscountName = discountName;
+        DiscountAmount = discountAmount;
+    }
+
+    // Siparişe ürün ekler.
     public void AddItem(MenuItem menuItem, int quantity)
     {
         EnsureEditable();
 
+        ArgumentNullException.ThrowIfNull(menuItem);
+
         _items.Add(new OrderItem(menuItem, quantity));
+
+        // Ürünler değiştiğinde eski indirim geçersiz olur.
+        ResetDiscount();
     }
 
-    // Siparişten belirtilen ürünün tüm satırlarını kaldırır.
+    // Siparişten ürün kaldırır.
     public void RemoveItem(int menuItemId)
     {
         EnsureEditable();
@@ -52,9 +100,38 @@ public class Order
 
         if (removed == 0)
             throw new InvalidOperationException("Item not found in order.");
+
+        ResetDiscount();
     }
 
-    // Siparişi hazırlanıyor durumuna geçirir.
+    // Hesaplanan indirimi siparişe kaydeder.
+    public void ApplyDiscount(string name, decimal amount)
+    {
+        EnsureEditable();
+        ValidateDiscount(name, amount);
+
+        DiscountName = name;
+        DiscountAmount = amount;
+    }
+
+    // İndirim tutarının geçerli olup olmadığını kontrol eder.
+    private void ValidateDiscount(string name, decimal amount)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Discount name is required.");
+
+        if (amount < 0 || amount > Subtotal)
+            throw new ArgumentException("Invalid discount amount.");
+    }
+
+    // Sipariş içeriği değiştiğinde indirimi sıfırlar.
+    private void ResetDiscount()
+    {
+        DiscountName = "No Discount";
+        DiscountAmount = 0m;
+    }
+
+    // Siparişi hazırlanmaya başlatır.
     public void StartPreparing()
     {
         if (Status != OrderStatus.Pending)
@@ -65,7 +142,7 @@ public class Order
         Status = OrderStatus.Preparing;
     }
 
-    // Siparişi tamamlar.
+    // Siparişi tamamlar ve değişikliklere kapatır.
     public void Complete()
     {
         if (Status != OrderStatus.Preparing)
@@ -84,8 +161,7 @@ public class Order
         Status = OrderStatus.Cancelled;
     }
 
-    // Business Rule:
-    // Tamamlanan veya iptal edilen sipariş değiştirilemez.
+    // Tamamlanan ve iptal edilen siparişleri korur.
     private void EnsureEditable()
     {
         if (Status == OrderStatus.Completed || Status == OrderStatus.Cancelled)
@@ -94,8 +170,7 @@ public class Order
         }
     }
 
-    // Business Rule:
-    // Boş sipariş hazırlanamaz veya tamamlanamaz.
+    // Boş siparişlerin tamamlanmasını engeller.
     private void EnsureNotEmpty()
     {
         if (_items.Count == 0)

@@ -27,4 +27,13 @@ public class OrderPricingService
     {
         return order.Subtotal - CalculateDiscount(order, strategy);
     }
+
+    // Seçilen indirim stratejisini çalıştırır
+    // ve hesaplanan indirimi siparişe kaydeder.
+    public void ApplyDiscount(Order order, IDiscountStrategy strategy)
+    {
+        decimal discount = CalculateDiscount(order, strategy);
+
+        order.ApplyDiscount(strategy.Name, discount);
+    }
 }
