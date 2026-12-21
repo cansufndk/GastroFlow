@@ -1,0 +1,13 @@
+GastroFlow Benchmark Environment
+Date UTC: 2026-12-21T13:48:53.4721230Z
+Runtime: .NET 10.0.14
+OS: macOS 26.5.1
+Architecture: Arm64
+Logical processors: 10
+Dataset sizes: 1000, 5000, 10000
+Search operations: 1000
+Repetitions: 5
+Random seed: 42
+Timing method: Stopwatch
+Result aggregation: Arithmetic mean
+Build configuration: Release
