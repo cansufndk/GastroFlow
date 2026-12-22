@@ -1,0 +1,602 @@
+
+@page "/storage"
+@page "/data-storage"
+
+@using GastroFlow.Application.Services
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.Extensions.Configuration
+
+@inject IConfiguration Configuration
+@inject IWebHostEnvironment Environment
+@inject DataIntegrityService IntegrityService
+
+<PageTitle>Data & Storage | GastroFlow</PageTitle>
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">System administration</div>
+
+        <h1 class="page-title">Data & Storage.</h1>
+
+        <p class="page-description">
+            Monitor local persistence, backups and data integrity.
+        </p>
+    </div>
+
+    <button class="gf-button gf-button-primary"
+            @onclick="Refresh">
+        ↻ Refresh status
+    </button>
+
+</div>
+
+@* Depolama sisteminin genel durumunu gösteriyoruz *@
+<div class="metric-grid">
+
+    <div class="metric-card">
+        <div class="metric-label">Storage engine</div>
+        <div class="metric-value">JSON</div>
+        <div class="metric-caption">Local file persistence</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Data files</div>
+        <div class="metric-value">@files.Count(f => f.Exists)/3</div>
+        <div class="metric-caption">Existing primary files</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Backup files</div>
+        <div class="metric-value">@files.Count(f => f.BackupExists)</div>
+        <div class="metric-caption">Previous saved versions</div>
+    </div>
+
+    <div class="metric-card featured">
+        <div class="metric-label">Total data size</div>
+        <div class="metric-value">@FormatSize(files.Sum(f => f.Size))</div>
+        <div class="metric-caption">Primary JSON files</div>
+    </div>
+
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message" role="alert">
+        @errorMessage
+    </div>
+}
+
+@* Gerçek yapılandırılmış veri klasörünü gösteriyoruz *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Storage configuration</h2>
+
+            <p class="card-description">
+                Application persistence environment.
+            </p>
+        </div>
+
+        <span class="record-count">Local storage</span>
+
+    </div>
+
+    <div class="storage-path">
+
+        <span>DATA DIRECTORY</span>
+
+        <code>@dataDirectory</code>
+
+    </div>
+
+    <div class="benchmark-config-grid">
+
+        <div class="benchmark-config-item">
+            <span>Serialization</span>
+            <strong>System.Text.Json</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Data access pattern</span>
+            <strong>Repository Pattern</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Save strategy</span>
+            <strong>Temporary file replacement</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Backup strategy</span>
+            <strong>Previous version (.bak)</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Database server</span>
+            <strong>Not required</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Last status refresh</span>
+            <strong>@lastRefresh.ToString("HH:mm:ss")</strong>
+        </div>
+
+    </div>
+
+</section>
+
+@* JSON dosyalarının gerçek durumunu listeliyoruz *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Persistence files</h2>
+
+            <p class="card-description">
+                Primary records and available backup versions.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="storage-file-list">
+
+        @foreach (var file in files)
+        {
+            <div class="storage-file-row">
+
+                <div class="storage-file-icon">
+                    { }
+                </div>
+
+                <div class="storage-file-info">
+
+                    <strong>@file.Name</strong>
+
+                    <span>@file.Description</span>
+
+                    <small>
+                        @(file.Exists
+                            ? $"Modified: {file.LastModified:dd MMM yyyy, HH:mm}"
+                            : "Created after the first successful save.")
+                    </small>
+
+                </div>
+
+                <div class="storage-file-size">
+
+                    <strong>@FormatSize(file.Size)</strong>
+
+                    <span>File size</span>
+
+                </div>
+
+                <div class="storage-file-status">
+
+                    <span class="gf-badge @(file.Exists ? "badge-completed" : "badge-pending")">
+
+                        @(file.Exists ? "Available" : "Not created")
+
+                    </span>
+
+                    <small>
+                        @(file.BackupExists
+                            ? "Backup available"
+                            : "No previous version")
+                    </small>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</section>
+
+<div class="lab-grid">
+
+    @* Gerçek veri bütünlüğü servisini çalıştırıyoruz *@
+    <section class="gf-card">
+
+        <div class="eyebrow">System validation</div>
+
+        <h2 class="form-title">Data integrity.</h2>
+
+        <p class="card-description">
+            Validate stored records and entity relationships.
+        </p>
+
+        <div class="integrity-result @(integrityChecked ? integrityValid ? "integrity-valid" : "integrity-invalid" : "")">
+
+            <div class="integrity-symbol">
+
+                @(integrityChecked
+                    ? integrityValid ? "✓" : "!"
+                    : "◎")
+
+            </div>
+
+            <strong>
+                @(integrityChecked
+                    ? integrityValid
+                        ? "Integrity verified"
+                        : "Validation failed"
+                    : "Ready to validate")
+            </strong>
+
+            <p>@integrityMessage</p>
+
+        </div>
+
+        <div class="storage-check-list">
+
+            @foreach (var check in integrityChecks)
+            {
+                <div class="storage-check-row">
+
+                    <span class="storage-check-icon">
+
+                        @(integrityChecked && integrityValid
+                            ? "✓"
+                            : "○")
+
+                    </span>
+
+                    <span>@check</span>
+
+                </div>
+            }
+
+        </div>
+
+        <button class="gf-button gf-button-primary full-width"
+                @onclick="ValidateIntegrity">
+
+            Run integrity check
+
+        </button>
+
+    </section>
+
+    @* Güvenli kayıt ve yedekleme sürecini açıklıyoruz *@
+    <section class="gf-card">
+
+        <div class="eyebrow">Persistence lifecycle</div>
+
+        <h2 class="form-title">Safe by design.</h2>
+
+        <p class="card-description">
+            How GastroFlow protects local data during saves.
+        </p>
+
+        <div class="storage-workflow">
+
+            @foreach (var stage in saveStages)
+            {
+                <div class="storage-workflow-step">
+
+                    <div class="workflow-number">
+                        @stage.Number
+                    </div>
+
+                    <div>
+
+                        <strong>@stage.Title</strong>
+
+                        <p>@stage.Description</p>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="lab-operation-info">
+            Existing data is not silently overwritten
+            when malformed JSON is detected.
+        </div>
+
+    </section>
+
+</div>
+
+@* Yedek dosyasından manuel kurtarma adımlarını açıklıyoruz *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Backup & recovery</h2>
+
+            <p class="card-description">
+                Manual recovery procedure for local JSON files.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="recovery-notice">
+
+        <strong>Important</strong>
+
+        <p>
+            Stop the application before replacing data files.
+            Preserve a copy of the current data directory.
+            Backup files contain previous versions and may
+            not include the latest changes.
+        </p>
+
+    </div>
+
+    <div class="recovery-steps">
+
+        <div>
+            <span>01</span>
+            <strong>Stop the application</strong>
+            <p>Prevent concurrent file modifications.</p>
+        </div>
+
+        <div>
+            <span>02</span>
+            <strong>Preserve current files</strong>
+            <p>Copy the entire data directory to a safe location.</p>
+        </div>
+
+        <div>
+            <span>03</span>
+            <strong>Inspect backup versions</strong>
+            <p>Check JSON content and related entity references.</p>
+        </div>
+
+        <div>
+            <span>04</span>
+            <strong>Restore compatible files</strong>
+            <p>Copy suitable backup versions to their primary JSON filenames.</p>
+        </div>
+
+        <div>
+            <span>05</span>
+            <strong>Restart and validate</strong>
+            <p>Run the application and verify data integrity.</p>
+        </div>
+
+    </div>
+
+    <div class="analytics-footer">
+
+        Backup files are maintained individually.
+        They do not represent a transactional snapshot
+        of the complete data directory.
+        Automatic restoration is not performed.
+
+    </div>
+
+</section>
+
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Storage limitations</h2>
+
+            <p class="card-description">
+                Current architecture and future improvements.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="benchmark-limitations">
+
+        <p>
+            Local JSON storage is suitable for this educational
+            application and small datasets.
+        </p>
+
+        <p>
+            Repository-level locking protects individual file
+            operations within the running application.
+        </p>
+
+        <p>
+            Cross-file transactions and distributed
+            concurrency control are not implemented.
+        </p>
+
+        <p>
+            A relational database and authenticated client-server
+            architecture could support future production requirements.
+        </p>
+
+    </div>
+
+</section>
+
+@code {
+
+    private string dataDirectory = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+    private DateTime lastRefresh;
+
+    private bool integrityChecked;
+    private bool integrityValid;
+
+    private string integrityMessage =
+        "Run the validation service to inspect stored records.";
+
+    private List<StorageFileInfo> files = new();
+
+    // Dosya durumunu temsil eden yardımcı model
+    private record StorageFileInfo(
+        string Name,
+        string Description,
+        bool Exists,
+        long Size,
+        DateTime? LastModified,
+        bool BackupExists);
+
+    // Veri bütünlüğü servisinin kontrol ettiği kurallar
+    private readonly string[] integrityChecks =
+    {
+        "Valid JSON and domain records",
+        "Unique record IDs",
+        "Unique category names",
+        "Valid menu category references",
+        "Valid order product references",
+        "Valid order category references"
+    };
+
+    // Güvenli kayıt işleminin aşamaları
+    private readonly (
+        string Number,
+        string Title,
+        string Description)[] saveStages =
+    {
+        (
+            "01",
+            "Validate records",
+            "Check data before writing changes."
+        ),
+        (
+            "02",
+            "Serialize to JSON",
+            "Convert records into structured JSON content."
+        ),
+        (
+            "03",
+            "Write temporary file",
+            "Prepare the new version without replacing the original."
+        ),
+        (
+            "04",
+            "Preserve previous version",
+            "Copy the existing file to its backup location."
+        ),
+        (
+            "05",
+            "Replace primary file",
+            "Move the temporary file to the primary filename."
+        )
+    };
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+    }
+
+    // Program.cs ile aynı veri klasörü ayarını kullanıyoruz
+    private void Refresh()
+    {
+        errorMessage = string.Empty;
+
+        integrityChecked = false;
+        integrityValid = false;
+
+        integrityMessage =
+            "Run the validation service to inspect stored records.";
+
+        files.Clear();
+
+        try
+        {
+            string configuredPath =
+                Configuration["GastroFlow:DataDirectory"]
+                ?? "../Data";
+
+            dataDirectory = Path.GetFullPath(
+                configuredPath,
+                Environment.ContentRootPath);
+
+            files = new List<StorageFileInfo>
+            {
+                ReadFileStatus(
+                    "categories.json",
+                    "Menu category records"),
+
+                ReadFileStatus(
+                    "menu.json",
+                    "Menu products and concrete item types"),
+
+                ReadFileStatus(
+                    "orders.json",
+                    "Orders, items and discount information")
+            };
+
+            lastRefresh = DateTime.Now;
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Storage inspection failed: {ex.Message}";
+        }
+    }
+
+    // Dosyaları değiştirmeden mevcut durumlarını okuyoruz
+    private StorageFileInfo ReadFileStatus(
+        string fileName,
+        string description)
+    {
+        string path = Path.Combine(
+            dataDirectory,
+            fileName);
+
+        var info = new FileInfo(path);
+
+        bool exists = info.Exists;
+
+        return new StorageFileInfo(
+            fileName,
+            description,
+            exists,
+            exists ? info.Length : 0,
+            exists ? info.LastWriteTime : null,
+            File.Exists(path + ".bak"));
+    }
+
+    // Backend veri bütünlüğü servisini çalıştırıyoruz
+    private void ValidateIntegrity()
+    {
+        integrityChecked = true;
+
+        try
+        {
+            IntegrityService.Validate();
+
+            integrityValid = true;
+
+            integrityMessage =
+                "All stored records and relationships passed validation. Missing files are treated as empty datasets.";
+        }
+        catch (Exception ex)
+        {
+            integrityValid = false;
+
+            integrityMessage = ex.Message;
+        }
+    }
+
+    // Dosya boyutlarını okunabilir biçimde gösteriyoruz
+    private static string FormatSize(long bytes)
+    {
+        if (bytes >= 1024L * 1024)
+        {
+            return $"{bytes / (1024d * 1024):F2} MB";
+        }
+
+        if (bytes >= 1024)
+        {
+            return $"{bytes / 1024d:F2} KB";
+        }
+
+        return $"{bytes} B";
+    }
+}

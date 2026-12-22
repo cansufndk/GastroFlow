@@ -1,0 +1,123 @@
+[
+  {
+    "Id": 1,
+    "Name": "Margherita Pizza",
+    "Price": 10,
+    "CategoryId": 1,
+    "IsAvailable": true,
+    "Type": "Food",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 2,
+    "Name": "Classic Burger",
+    "Price": 5,
+    "CategoryId": 1,
+    "IsAvailable": true,
+    "Type": "Food",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 3,
+    "Name": "Grilled Chicken",
+    "Price": 8.50,
+    "CategoryId": 1,
+    "IsAvailable": true,
+    "Type": "Food",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 4,
+    "Name": "Caesar Salad",
+    "Price": 6.50,
+    "CategoryId": 4,
+    "IsAvailable": true,
+    "Type": "Food",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 5,
+    "Name": "Cappuccino",
+    "Price": 2.50,
+    "CategoryId": 2,
+    "IsAvailable": true,
+    "Type": "Drink",
+    "IsVegetarian": false,
+    "VolumeMl": 250,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 6,
+    "Name": "Coca-Cola",
+    "Price": 2.50,
+    "CategoryId": 2,
+    "IsAvailable": true,
+    "Type": "Drink",
+    "IsVegetarian": false,
+    "VolumeMl": 250,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 7,
+    "Name": "Fresh Orange Juice",
+    "Price": 3.50,
+    "CategoryId": 2,
+    "IsAvailable": true,
+    "Type": "Drink",
+    "IsVegetarian": false,
+    "VolumeMl": 250,
+    "ContainsSugar": false
+  },
+  {
+    "Id": 8,
+    "Name": "Chocolate Cake",
+    "Price": 4,
+    "CategoryId": 3,
+    "IsAvailable": true,
+    "Type": "Dessert",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": true
+  },
+  {
+    "Id": 9,
+    "Name": "Cheesecake",
+    "Price": 4.50,
+    "CategoryId": 3,
+    "IsAvailable": true,
+    "Type": "Dessert",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": true
+  },
+  {
+    "Id": 10,
+    "Name": "Tiramisu",
+    "Price": 5,
+    "CategoryId": 3,
+    "IsAvailable": true,
+    "Type": "Dessert",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": true
+  },
+  {
+    "Id": 11,
+    "Name": "Turkish Breakfast",
+    "Price": 9,
+    "CategoryId": 5,
+    "IsAvailable": true,
+    "Type": "Food",
+    "IsVegetarian": false,
+    "VolumeMl": 0,
+    "ContainsSugar": false
+  }
+]

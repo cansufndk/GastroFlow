@@ -1,0 +1,435 @@
+
+@page "/categories"
+
+@using GastroFlow.Application.Services
+@using GastroFlow.Domain.Models
+
+@inject CategoryService CategoryService
+
+<PageTitle>Categories | GastroFlow</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Menu management</div>
+
+        <h1 class="page-title">Menu categories.</h1>
+
+        <p class="page-description">
+            Organize your menu, effortlessly.
+        </p>
+    </div>
+
+    <button class="gf-button gf-button-primary"
+            @onclick="ResetForm">
+        + New category
+    </button>
+</div>
+
+@* İşlem sonuçlarını kullanıcıya gösteriyoruz *@
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="gf-success feedback-message" role="status">
+        @successMessage
+    </div>
+}
+
+<div class="management-grid">
+
+    @* Kategori listesi ve arama alanı *@
+    <section class="gf-card">
+
+        <div class="card-heading">
+            <div>
+                <h2 class="card-title">All categories</h2>
+
+                <p class="card-description">
+                    @categories.Count registered categories
+                </p>
+            </div>
+
+            <span class="record-count">
+                @FilteredCategories.Count() results
+            </span>
+        </div>
+
+        <div class="search-container">
+
+            <input class="gf-input"
+                   placeholder="Search by name or ID..."
+                   aria-label="Search categories"
+                   @bind="searchText"
+                   @bind:event="oninput" />
+
+        </div>
+
+        @if (!FilteredCategories.Any())
+        {
+            <div class="empty-state">
+
+                <div class="empty-symbol">◇</div>
+
+                <h3>No categories found.</h3>
+
+                <p>
+                    Add a category or try another search.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-container">
+
+                <table class="gf-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category name</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var category in FilteredCategories)
+                        {
+                            <tr @key="category.Id">
+
+                                <td class="muted-text">
+                                    #@category.Id.ToString("D3")
+                                </td>
+
+                                <td>
+                                    <div class="entity-name">
+
+                                        <div class="entity-symbol">
+                                            ◇
+                                        </div>
+
+                                        <strong>
+                                            @category.Name
+                                        </strong>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="table-actions">
+
+                                        <button
+                                            class="gf-button gf-button-secondary gf-button-small"
+                                            @onclick="() => EditCategory(category)">
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            class="gf-button gf-button-danger gf-button-small"
+                                            @onclick="() => RequestDelete(category)">
+                                            Delete
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </section>
+
+    @* Kategori ekleme ve düzenleme formu *@
+    <section class="gf-card management-form">
+
+        <div class="eyebrow">
+            @(isEditing ? "Edit record" : "Create record")
+        </div>
+
+        <h2 class="form-title">
+            @(isEditing ? "Edit category." : "New category.")
+        </h2>
+
+        <p class="card-description">
+            @(isEditing
+                ? "Update the selected category."
+                : "Create a new category for your menu.")
+        </p>
+
+        <div class="form-divider"></div>
+
+        <form @onsubmit="SaveCategory"
+              @onsubmit:preventDefault="true">
+
+            <div class="gf-field">
+
+                <label for="category-id">Category ID</label>
+
+                <input id="category-id"
+                       type="number"
+                       min="1"
+                       class="gf-input"
+                       disabled="@isEditing"
+                       required
+                       @bind="categoryId" />
+
+                <small class="field-hint">
+                    A unique identifier for this category.
+                </small>
+
+            </div>
+
+            <div class="gf-field">
+
+                <label for="category-name">
+                    Category name
+                </label>
+
+                <input id="category-name"
+                       type="text"
+                       class="gf-input"
+                       placeholder="e.g. Main Courses"
+                       required
+                       @bind="categoryName" />
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="gf-button gf-button-primary full-width">
+
+                    @(isEditing
+                        ? "Update category"
+                        : "Save category")
+
+                </button>
+
+                @if (isEditing)
+                {
+                    <button type="button"
+                            class="gf-button gf-button-secondary full-width"
+                            @onclick="ResetForm">
+                        Cancel editing
+                    </button>
+                }
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+@* Silme işleminden önce kullanıcı onayı alıyoruz *@
+@if (categoryToDelete is not null)
+{
+    <div class="gf-modal-overlay">
+
+        <section class="gf-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="delete-category-title">
+
+            <div class="eyebrow">Confirmation</div>
+
+            <h2 id="delete-category-title"
+                class="form-title">
+                Delete category?
+            </h2>
+
+            <p>
+                Are you sure you want to delete
+                <strong>@categoryToDelete.Name</strong>?
+            </p>
+
+            <p class="card-description">
+                Categories used by menu items or existing
+                orders cannot be deleted.
+            </p>
+
+            <div class="modal-actions">
+
+                <button class="gf-button gf-button-secondary"
+                        @onclick="CancelDelete">
+                    Cancel
+                </button>
+
+                <button class="gf-button gf-button-danger"
+                        @onclick="ConfirmDelete">
+                    Delete category
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+}
+
+@code {
+
+    // Kategori listesini ve form durumunu saklıyoruz
+    private IReadOnlyList<Category> categories =
+        Array.Empty<Category>();
+
+    private int categoryId = 1;
+
+    private string categoryName = string.Empty;
+
+    private string searchText = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+    private string successMessage = string.Empty;
+
+    private bool isEditing;
+
+    private Category? categoryToDelete;
+
+    // ID veya kategori adına göre arama yapıyoruz
+    private IEnumerable<Category> FilteredCategories =>
+        categories.Where(category =>
+            string.IsNullOrWhiteSpace(searchText) ||
+            category.Name.Contains(
+                searchText.Trim(),
+                StringComparison.OrdinalIgnoreCase) ||
+            category.Id.ToString() == searchText.Trim());
+
+    // Sayfa açıldığında gerçek kategori verilerini yüklüyoruz
+    protected override void OnInitialized()
+    {
+        try
+        {
+            LoadCategories();
+            ResetForm();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    // Kategori servisi üzerinden JSON verilerini alıyoruz
+    private void LoadCategories()
+    {
+        categories = CategoryService.GetAll();
+    }
+
+    // Yeni kayıt için formu hazırlıyoruz
+    private void ResetForm()
+    {
+        isEditing = false;
+
+        categoryName = string.Empty;
+
+        categoryId = categories.Count == 0
+            ? 1
+            : categories.Max(category => category.Id) + 1;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    // Seçilen kategoriyi düzenleme formuna aktarıyoruz
+    private void EditCategory(Category category)
+    {
+        isEditing = true;
+
+        categoryId = category.Id;
+        categoryName = category.Name;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    // Ekleme veya güncelleme işlemini servise gönderiyoruz
+    private void SaveCategory()
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            bool wasEditing = isEditing;
+
+            if (isEditing)
+            {
+                CategoryService.Update(
+                    categoryId,
+                    categoryName);
+            }
+            else
+            {
+                CategoryService.Create(
+                    categoryId,
+                    categoryName);
+            }
+
+            LoadCategories();
+            ResetForm();
+
+            successMessage = wasEditing
+                ? "Category updated successfully."
+                : "Category created successfully.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    // Silinecek kategoriyi belirliyoruz
+    private void RequestDelete(Category category)
+    {
+        categoryToDelete = category;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    // Silme işlemini iptal ediyoruz
+    private void CancelDelete()
+    {
+        categoryToDelete = null;
+    }
+
+    // Kullanıcı onayından sonra kategoriyi siliyoruz
+    private void ConfirmDelete()
+    {
+        if (categoryToDelete is null)
+            return;
+
+        try
+        {
+            CategoryService.Delete(categoryToDelete.Id);
+
+            LoadCategories();
+            ResetForm();
+
+            successMessage =
+                "Category deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            categoryToDelete = null;
+        }
+    }
+}

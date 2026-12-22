@@ -1,0 +1,18 @@
+[
+  {
+    "Id": 1,
+    "Name": "1 Main Courses"
+  },
+  {
+    "Id": 2,
+    "Name": "2 Beverages"
+  },
+  {
+    "Id": 3,
+    "Name": "3 Desserts"
+  },
+  {
+    "Id": 4,
+    "Name": "4 Starters"
+  }
+]

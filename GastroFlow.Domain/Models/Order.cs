@@ -12,18 +12,13 @@ public class Order
     public DateTime CreatedAt { get; }
     public OrderStatus Status { get; private set; }
 
-    // Uygulanan indirimin adı ve tutarı.
     public string DiscountName { get; private set; } = "No Discount";
-
     public decimal DiscountAmount { get; private set; }
 
-    // Sipariş ürünlerine sadece okunabilir erişim sağlar.
     public IReadOnlyList<OrderItem> Items => _items.AsReadOnly();
 
-    // İndirim uygulanmadan önceki toplam fiyat.
     public decimal Subtotal => _items.Sum(item => item.TotalPrice);
 
-    // İndirim uygulandıktan sonraki toplam fiyat.
     public decimal Total => Subtotal - DiscountAmount;
 
     // Yeni sipariş oluşturur.
@@ -41,7 +36,7 @@ public class Order
         Status = OrderStatus.Pending;
     }
 
-    // Geçmiş siparişleri JSON'dan geri yükler.
+    // Geçmiş siparişleri JSON dosyasından geri yükler.
     public Order(
         int id,
         int tableNumber,
@@ -87,23 +82,56 @@ public class Order
 
         _items.Add(new OrderItem(menuItem, quantity));
 
-        // Ürünler değiştiğinde eski indirim geçersiz olur.
         ResetDiscount();
     }
 
-    // Siparişten ürün kaldırır.
+    // Ürünün miktarını bir adet azaltır.
+    public void DecreaseItemQuantity(int menuItemId)
+    {
+        EnsureEditable();
 
+        int index = _items.FindLastIndex(item => item.MenuItemId == menuItemId);
+
+        if (index < 0)
+            throw new KeyNotFoundException("Order item not found.");
+
+        var item = _items[index];
+
+        // Hazırlanan siparişin tamamen boşalmasını engeller.
+        if (Status == OrderStatus.Preparing && _items.Count == 1 && item.Quantity == 1)
+        {
+            throw new InvalidOperationException("A preparing order cannot be empty.");
+        }
+
+        if (item.Quantity == 1)
+        {
+            _items.RemoveAt(index);
+        }
+        else
+        {
+            // Ürünün sipariş anındaki fiyatını ve bilgilerini korur.
+            _items[index] = new OrderItem(
+                item.MenuItemId,
+                item.Name,
+                item.CategoryId,
+                item.UnitPrice,
+                item.Quantity - 1
+            );
+        }
+
+        ResetDiscount();
+    }
+
+    // Ürüne ait bütün kayıtları siparişten kaldırır.
     public void RemoveItem(int menuItemId)
     {
         EnsureEditable();
 
-        // Silinecek ürüne ait kayıtları bulur.
         int matchingCount = _items.Count(item => item.MenuItemId == menuItemId);
 
         if (matchingCount == 0)
             throw new KeyNotFoundException("Order item not found.");
 
-        // Hazırlanan siparişin tamamen boşalmasını engeller.
         if (Status == OrderStatus.Preparing && matchingCount == _items.Count)
         {
             throw new InvalidOperationException("A preparing order cannot be empty.");
@@ -111,7 +139,6 @@ public class Order
 
         _items.RemoveAll(item => item.MenuItemId == menuItemId);
 
-        // Sipariş içeriği değiştiği için indirim sıfırlanır.
         ResetDiscount();
     }
 
@@ -119,13 +146,14 @@ public class Order
     public void ApplyDiscount(string name, decimal amount)
     {
         EnsureEditable();
+
         ValidateDiscount(name, amount);
 
         DiscountName = name;
         DiscountAmount = amount;
     }
 
-    // İndirim tutarının geçerli olup olmadığını kontrol eder.
+    // İndirim tutarının geçerliliğini kontrol eder.
     private void ValidateDiscount(string name, decimal amount)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -142,7 +170,7 @@ public class Order
         DiscountAmount = 0m;
     }
 
-    // Siparişi hazırlanmaya başlatır.
+    // Siparişi hazırlanıyor durumuna geçirir.
     public void StartPreparing()
     {
         if (Status != OrderStatus.Pending)
@@ -153,7 +181,7 @@ public class Order
         Status = OrderStatus.Preparing;
     }
 
-    // Siparişi tamamlar ve değişikliklere kapatır.
+    // Siparişi tamamlar.
     public void Complete()
     {
         if (Status != OrderStatus.Preparing)
@@ -181,7 +209,7 @@ public class Order
         }
     }
 
-    // Boş siparişlerin tamamlanmasını engeller.
+    // Boş siparişlerin hazırlanmasını ve tamamlanmasını engeller.
     private void EnsureNotEmpty()
     {
         if (_items.Count == 0)

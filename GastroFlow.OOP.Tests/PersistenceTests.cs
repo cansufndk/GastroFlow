@@ -348,6 +348,54 @@ public class PersistenceTests : IDisposable
         Assert.Throws<InvalidDataException>(() => integrity.Validate());
     }
 
+    // Veriye erişilemeyen depolama konumunu test eder.
+    [Fact]
+    public void UnavailableStorageLocation_IsRejected()
+    {
+        string blockedPath = Path.Combine(_dataDirectory, "blocked-storage");
+
+        File.WriteAllText(blockedPath, "Existing file");
+
+        Assert.ThrowsAny<IOException>(() =>
+        {
+            new JsonRepository<CategoryDto>(blockedPath, "categories.json", dto => dto.Id);
+        });
+
+        Assert.Equal("Existing file", File.ReadAllText(blockedPath));
+    }
+
+    // Kaydetme başarısız olduğunda mevcut veriyi korur.
+    [Fact]
+    public void FailedSave_PreservesExistingData()
+    {
+        var repository = CreateCategoryRepository();
+
+        repository.Add(new Category(1, "Food"));
+
+        string filePath = Path.Combine(_dataDirectory, "categories.json");
+
+        string originalJson = File.ReadAllText(filePath);
+
+        string temporaryPath = filePath + ".tmp";
+
+        // Geçici dosyanın oluşturulmasını engeller.
+        Directory.CreateDirectory(temporaryPath);
+
+        var exception = Record.Exception(() => repository.Add(new Category(2, "Drinks")));
+
+        Assert.NotNull(exception);
+
+        Assert.True(exception is IOException or UnauthorizedAccessException);
+
+        Assert.Equal(originalJson, File.ReadAllText(filePath));
+
+        var reopened = CreateCategoryRepository();
+
+        Assert.Single(reopened.GetAll());
+        Assert.NotNull(reopened.GetById(1));
+        Assert.Null(reopened.GetById(2));
+    }
+
     // Test tamamlandığında geçici dosyaları temizler.
     public void Dispose()
     {

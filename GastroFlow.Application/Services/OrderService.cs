@@ -4,16 +4,16 @@ using GastroFlow.Domain.Models;
 
 namespace GastroFlow.Application.Services;
 
-// Sipariş oluşturma, güncelleme, indirim ve durum
-// değiştirme işlemlerini yönetir.
+// Sipariş işlemlerini ve kayıt yönetimini gerçekleştirir.
 public class OrderService
 {
     private readonly IRepository<Order> _orders;
     private readonly IRepository<MenuItem> _menuItems;
     private readonly OrderPricingService _pricingService;
 
-    // Dependency Injection:
-    // Gerekli repository ve servisleri dışarıdan alır.
+    private static readonly object CreateLock = new();
+
+    // Gerekli servisleri Dependency Injection ile alır.
     public OrderService(
         IRepository<Order> orders,
         IRepository<MenuItem> menuItems,
@@ -25,13 +25,12 @@ public class OrderService
         _pricingService = pricingService;
     }
 
-    // Tüm siparişleri en yeni siparişten başlayarak listeler.
+    // Siparişleri en yeniden en eskiye sıralar.
     public IReadOnlyList<Order> GetAll()
     {
         return _orders.GetAll().OrderByDescending(order => order.CreatedAt).ToList().AsReadOnly();
     }
 
-    // ID üzerinden sipariş arar.
     public Order? GetById(int id)
     {
         return _orders.GetById(id);
@@ -43,23 +42,61 @@ public class OrderService
         return GetAll().Where(order => order.Status == status).ToList().AsReadOnly();
     }
 
-    // Belirli bir masaya ait siparişleri getirir.
+    // Masa numarasına göre siparişleri arar.
     public IReadOnlyList<Order> SearchByTable(int tableNumber)
     {
         return GetAll().Where(order => order.TableNumber == tableNumber).ToList().AsReadOnly();
     }
 
-    // Yeni sipariş oluşturur ve JSON'a kaydeder.
+    // Mevcut sipariş oluşturma metodunu korur.
     public Order Create(int id, int tableNumber)
     {
-        var order = new Order(id, tableNumber);
+        lock (CreateLock)
+        {
+            var order = new Order(id, tableNumber);
 
-        _orders.Add(order);
+            _orders.Add(order);
 
-        return order;
+            return order;
+        }
     }
 
-    // Menüden seçilen ürünü siparişe ekler.
+    // Otomatik ID ile boş sipariş oluşturur.
+    public Order Create(int tableNumber)
+    {
+        lock (CreateLock)
+        {
+            var orders = _orders.GetAll();
+
+            int nextId = orders.Count == 0 ? 1 : checked(orders.Max(order => order.Id) + 1);
+
+            return Create(nextId, tableNumber);
+        }
+    }
+
+    // İlk ürün seçildiğinde siparişi otomatik oluşturur.
+    public Order CreateWithItem(int tableNumber, int menuItemId)
+    {
+        lock (CreateLock)
+        {
+            var orders = _orders.GetAll();
+
+            int nextId = orders.Count == 0 ? 1 : checked(orders.Max(order => order.Id) + 1);
+
+            var menuItem = _menuItems.GetById(menuItemId)
+                ?? throw new KeyNotFoundException("Menu item not found.");
+
+            var order = new Order(nextId, tableNumber);
+
+            order.AddItem(menuItem, 1);
+
+            _orders.Add(order);
+
+            return order;
+        }
+    }
+
+    // Siparişe ürün ekler.
     public void AddItem(int orderId, int menuItemId, int quantity)
     {
         var order = GetRequiredOrder(orderId);
@@ -67,13 +104,22 @@ public class OrderService
         var menuItem = _menuItems.GetById(menuItemId)
             ?? throw new KeyNotFoundException("Menu item not found.");
 
-        // Domain sınıfı ürün ve miktar kontrolünü yapar.
         order.AddItem(menuItem, quantity);
 
         _orders.Update(order);
     }
 
-    // Siparişten ürün kaldırır.
+    // Ürün miktarını bir adet azaltır.
+    public void DecreaseItemQuantity(int orderId, int menuItemId)
+    {
+        var order = GetRequiredOrder(orderId);
+
+        order.DecreaseItemQuantity(menuItemId);
+
+        _orders.Update(order);
+    }
+
+    // Ürünü siparişten tamamen kaldırır.
     public void RemoveItem(int orderId, int menuItemId)
     {
         var order = GetRequiredOrder(orderId);
@@ -83,8 +129,7 @@ public class OrderService
         _orders.Update(order);
     }
 
-    // Strategy Pattern:
-    // Seçilen indirim algoritmasını siparişe uygular.
+    // Strategy Pattern ile seçilen indirimi uygular.
     public void ApplyDiscount(int orderId, IDiscountStrategy strategy)
     {
         var order = GetRequiredOrder(orderId);
@@ -94,7 +139,7 @@ public class OrderService
         _orders.Update(order);
     }
 
-    // Siparişi hazırlanıyor durumuna geçirir.
+    // Siparişi mutfağa gönderilmiş olarak işaretler.
     public void StartPreparing(int orderId)
     {
         var order = GetRequiredOrder(orderId);
@@ -104,7 +149,7 @@ public class OrderService
         _orders.Update(order);
     }
 
-    // Siparişi tamamlar ve kaydeder.
+    // Siparişi tamamlar.
     public void Complete(int orderId)
     {
         var order = GetRequiredOrder(orderId);
@@ -124,7 +169,6 @@ public class OrderService
         _orders.Update(order);
     }
 
-    // Tekrarlanan sipariş arama kodunu önler.
     // Sipariş bulunamazsa hata fırlatır.
     private Order GetRequiredOrder(int id)
     {

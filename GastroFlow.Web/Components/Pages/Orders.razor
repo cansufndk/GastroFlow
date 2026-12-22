@@ -1,0 +1,973 @@
+
+@page "/orders"
+
+@using GastroFlow.Domain.Models
+@using GastroFlow.Domain.Enums
+@using GastroFlow.Domain.Interfaces
+@using GastroFlow.Application.Services
+@using GastroFlow.Application.Patterns
+@using System.Globalization
+
+@inject OrderService OrderService
+@inject MenuService MenuService
+@inject CategoryService CategoryService
+
+<PageTitle>Orders | GastroFlow</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Point of sale</div>
+        <h1 class="page-title">Orders.</h1>
+        <p class="page-description">
+            Select, serve and manage every order.
+        </p>
+    </div>
+
+    <button class="gf-button gf-button-primary"
+            @onclick="NewOrder">
+        + New order
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message">
+        @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="gf-success feedback-message">
+        @successMessage
+    </div>
+}
+
+<div class="checkout-layout">
+
+    @* Menü ve ürün seçimi *@
+    <section class="gf-card checkout-menu">
+
+        <div class="card-heading">
+            <div>
+                <h2 class="card-title">Menu selection</h2>
+                <p class="card-description">
+                    Tap a product to add it to the order.
+                </p>
+            </div>
+
+            <span class="record-count">
+                @FilteredProducts.Count items
+            </span>
+        </div>
+
+        <input class="gf-input"
+               placeholder="Search menu items..."
+               @bind="searchText"
+               @bind:event="oninput" />
+
+        <div class="category-tabs">
+
+            <button class="category-tab @(selectedCategory == 0 ? "selected" : "")"
+                    @onclick="() => selectedCategory = 0">
+                All items
+            </button>
+
+            @foreach (var category in categories)
+            {
+                <button class="category-tab @(selectedCategory == category.Id ? "selected" : "")"
+                        @onclick="() => selectedCategory = category.Id">
+                    @category.Name
+                </button>
+            }
+
+        </div>
+
+        <div class="checkout-product-grid">
+
+            @foreach (var product in FilteredProducts)
+            {
+                <button class="checkout-product"
+                        disabled="@(!CanAddProduct)"
+                        @onclick="() => AddProduct(product.Id)">
+
+                    <div class="checkout-product-top">
+
+                        <div class="checkout-product-icon">
+                            @GetProductIcon(product)
+                        </div>
+
+                        <span class="checkout-category">
+                            @GetCategoryName(product.CategoryId)
+                        </span>
+
+                    </div>
+
+                    <strong>@product.Name</strong>
+
+                    <small>@product.GetDescription()</small>
+
+                    <div class="checkout-product-bottom">
+
+                        <span>@Money(product.Price)</span>
+
+                        <span class="checkout-add">+</span>
+
+                    </div>
+
+                </button>
+            }
+
+        </div>
+
+        @if (FilteredProducts.Count == 0)
+        {
+            <div class="empty-state">
+                <h3>No products found.</h3>
+                <p>Change your search or manage your menu.</p>
+
+                <a href="/menu"
+                   class="gf-button gf-button-secondary">
+                    Manage menu
+                </a>
+            </div>
+        }
+
+    </section>
+
+    @* Sipariş sepeti *@
+    <aside class="gf-card checkout-cart">
+
+        <div class="checkout-cart-header">
+
+            <div>
+                <div class="eyebrow">
+                    @(currentOrder is not null && !CanEdit
+                        ? "Order details"
+                        : "Current order")
+                </div>
+
+                <h2 class="form-title">
+                    @(currentOrder is null
+                        ? "New order."
+                        : $"Order #{currentOrder.Id:D3}")
+                </h2>
+            </div>
+
+            @if (currentOrder is not null)
+            {
+                <span class="gf-badge @StatusClass(currentOrder.Status)">
+                    @currentOrder.Status
+                </span>
+            }
+
+        </div>
+
+        <div class="checkout-table-field">
+
+            <label>Table number</label>
+
+            @if (currentOrder is null)
+            {
+                <input class="gf-input"
+                       type="number"
+                       min="1"
+                       placeholder="Select a table..."
+                       @bind="tableNumber" />
+            }
+            else
+            {
+                <div class="checkout-table-number">
+                    Table @currentOrder.TableNumber
+                </div>
+            }
+
+        </div>
+
+        <div class="checkout-divider"></div>
+
+        @if (CartItems.Count == 0)
+        {
+            <div class="checkout-empty">
+
+                <div class="empty-symbol">▤</div>
+
+                <h3>Your order is empty.</h3>
+
+                @if (currentOrder is null && !HasValidTable)
+                {
+                    <p>Select a table to start an order.</p>
+                }
+                else if (currentOrder is null || CanEdit)
+                {
+                    <p>Tap a menu product to add it to the order.</p>
+                }
+                else
+                {
+                    <p>This order has no items.</p>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="checkout-cart-items">
+
+                @foreach (var item in CartItems)
+                {
+                    <div class="checkout-cart-item">
+
+                        <div class="checkout-item-heading">
+
+                            <strong>@item.Name</strong>
+
+                            @if (CanEdit)
+                            {
+                                <button class="checkout-remove"
+                                        title="Remove product"
+                                        @onclick="() => RemoveProduct(item.Id)">
+                                    ×
+                                </button>
+                            }
+
+                        </div>
+
+                        <div class="checkout-item-controls">
+
+                            <div class="checkout-quantity">
+
+                                <button disabled="@(!CanEdit)"
+                                        @onclick="() => DecreaseProduct(item.Id)">
+                                    −
+                                </button>
+
+                                <span>@item.Quantity</span>
+
+                                <button disabled="@(!CanEdit)"
+                                        @onclick="() => AddProduct(item.Id)">
+                                    +
+                                </button>
+
+                            </div>
+
+                            <strong>@Money(item.Total)</strong>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+        @* İndirim seçenekleri *@
+        @if (CanEdit && CartItems.Count > 0)
+        {
+            <div class="checkout-discount">
+
+                <div class="gf-field">
+
+                    <label>Discount strategy</label>
+
+                    <select class="gf-select"
+                            @bind="discountType"
+                            @bind:after="ApplyDiscount">
+
+                        <option value="none">
+                            No discount
+                        </option>
+
+                        <option value="percentage">
+                            Percentage discount
+                        </option>
+
+                        <option value="category">
+                            Category discount
+                        </option>
+
+                    </select>
+
+                </div>
+
+                @if (discountType != "none")
+                {
+                    <div class="gf-field">
+
+                        <label>Discount percentage (%)</label>
+
+                        <input class="gf-input"
+                               type="number"
+                               min="0"
+                               max="100"
+                               step="1"
+                               @bind="discountPercentage"
+                               @bind:after="ApplyDiscount" />
+
+                    </div>
+                }
+
+                @if (discountType == "category")
+                {
+                    <div class="gf-field">
+
+                        <label>Discount category</label>
+
+                        <select class="gf-select"
+                                @bind="discountCategoryId"
+                                @bind:after="ApplyDiscount">
+
+                            @foreach (var category in categories)
+                            {
+                                <option value="@category.Id">
+                                    @category.Name
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+        @if (currentOrder is not null &&
+             currentOrder.DiscountAmount > 0)
+        {
+            <div class="checkout-applied-discount">
+                @currentOrder.DiscountName
+            </div>
+        }
+
+        @* Canlı fiyat hesaplamaları *@
+        <div class="checkout-totals">
+
+            <div class="checkout-total-row">
+                <span>Subtotal</span>
+                <strong>@Money(currentOrder?.Subtotal ?? 0)</strong>
+            </div>
+
+            <div class="checkout-total-row">
+                <span>Discount</span>
+
+                <strong class="checkout-discount-value">
+                    −@Money(currentOrder?.DiscountAmount ?? 0)
+                </strong>
+            </div>
+
+            <div class="checkout-grand-total">
+                <span>Total</span>
+                <strong>@Money(currentOrder?.Total ?? 0)</strong>
+            </div>
+
+        </div>
+
+        <div class="checkout-actions">
+
+            @if (currentOrder?.Status == OrderStatus.Pending ||
+                 currentOrder is null)
+            {
+                <button class="gf-button gf-button-primary"
+                        disabled="@(currentOrder is null || CartItems.Count == 0)"
+                        @onclick="SendToKitchen">
+                    Send to kitchen
+                </button>
+            }
+
+            @if (currentOrder?.Status == OrderStatus.Preparing)
+            {
+                <button class="gf-button gf-button-primary"
+                        @onclick="CompleteOrder">
+                    Complete order
+                </button>
+            }
+
+            @if (CanEdit)
+            {
+                <button class="gf-button gf-button-danger"
+                        @onclick="() => showCancelConfirmation = true">
+                    Cancel order
+                </button>
+            }
+
+            @if (currentOrder is not null && !CanEdit)
+            {
+                <button class="gf-button gf-button-primary"
+                        @onclick="NewOrder">
+                    Start new order
+                </button>
+            }
+
+        </div>
+
+    </aside>
+
+</div>
+
+@* Sipariş geçmişi *@
+<section class="gf-card">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Order history</h2>
+
+            <p class="card-description">
+                View and manage previous orders.
+            </p>
+        </div>
+
+        <span class="record-count">
+            @FilteredOrders.Count orders
+        </span>
+
+    </div>
+
+    <div class="table-toolbar">
+
+        <input class="gf-input"
+               placeholder="Search orders..."
+               @bind="historySearch"
+               @bind:event="oninput" />
+
+        <select class="gf-select"
+                @bind="historyStatus">
+
+            <option value="all">All statuses</option>
+
+            @foreach (var status in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@status">@status</option>
+            }
+
+        </select>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="gf-table">
+
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Table</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var order in FilteredOrders)
+                {
+                    <tr>
+
+                        <td>
+                            <strong>#@order.Id.ToString("D3")</strong>
+                        </td>
+
+                        <td>Table @order.TableNumber</td>
+
+                        <td>
+                            @order.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")
+                        </td>
+
+                        <td>
+                            <span class="gf-badge @StatusClass(order.Status)">
+                                @order.Status
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>@Money(order.Total)</strong>
+                        </td>
+
+                        <td>
+                            <button class="gf-button gf-button-secondary"
+                                    @onclick="() => ViewOrder(order.Id)">
+                                View order
+                            </button>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (FilteredOrders.Count == 0)
+        {
+            <div class="empty-state">
+                <h3>No orders found.</h3>
+            </div>
+        }
+
+    </div>
+
+</section>
+
+@* Sipariş iptal onayı *@
+@if (showCancelConfirmation)
+{
+    <div class="checkout-modal-overlay">
+
+        <div class="checkout-modal"
+             role="dialog"
+             aria-modal="true">
+
+            <h2 class="form-title">Cancel order?</h2>
+
+            <p class="card-description">
+                This order will remain in your history
+                as cancelled.
+            </p>
+
+            <div class="checkout-modal-actions">
+
+                <button class="gf-button gf-button-secondary"
+                        @onclick="() => showCancelConfirmation = false">
+                    Keep order
+                </button>
+
+                <button class="gf-button gf-button-danger"
+                        @onclick="CancelOrder">
+                    Cancel order
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@code {
+
+    private IReadOnlyList<MenuItem> products =
+        Array.Empty<MenuItem>();
+
+    private IReadOnlyList<Category> categories =
+        Array.Empty<Category>();
+
+    private IReadOnlyList<Order> orders =
+        Array.Empty<Order>();
+
+    private Order? currentOrder;
+
+    // Başlangıçta hiçbir masa seçili değildir.
+    private int? tableNumber;
+
+    private int selectedCategory;
+
+    private string searchText = string.Empty;
+    private string historySearch = string.Empty;
+    private string historyStatus = "all";
+
+    private string discountType = "none";
+    private decimal discountPercentage = 10;
+    private int discountCategoryId;
+
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    private bool showCancelConfirmation;
+
+    // Geçerli masa numarası kontrolü.
+    private bool HasValidTable =>
+        tableNumber is > 0;
+
+    // Sepette aynı ürüne ait kayıtları gruplar.
+    private record CartRow(
+        int Id,
+        string Name,
+        int Quantity,
+        decimal Total);
+
+    // Yalnızca aktif siparişler düzenlenebilir.
+    private bool CanEdit =>
+        currentOrder is not null &&
+        (currentOrder.Status == OrderStatus.Pending ||
+         currentOrder.Status == OrderStatus.Preparing);
+
+    // Masa seçilmeden yeni sipariş oluşturulamaz.
+    private bool CanAddProduct =>
+        currentOrder is null
+            ? HasValidTable
+            : CanEdit;
+
+    private IReadOnlyList<CartRow> CartItems =>
+        currentOrder?.Items
+            .GroupBy(item => item.MenuItemId)
+            .Select(group => new CartRow(
+                group.Key,
+                group.First().Name,
+                group.Sum(item => item.Quantity),
+                group.Sum(item => item.TotalPrice)))
+            .ToList()
+        ?? new List<CartRow>();
+
+    // Menü ürünlerini kategori ve arama metnine göre filtreler.
+    private IReadOnlyList<MenuItem> FilteredProducts =>
+        products
+            .Where(product =>
+                product.IsAvailable &&
+                (selectedCategory == 0 ||
+                 product.CategoryId == selectedCategory) &&
+                (string.IsNullOrWhiteSpace(searchText) ||
+                 product.Name.Contains(
+                     searchText,
+                     StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+
+    // Sipariş geçmişini filtreler.
+    private IReadOnlyList<Order> FilteredOrders =>
+        orders
+            .Where(order =>
+                (historyStatus == "all" ||
+                 order.Status.ToString() == historyStatus) &&
+                (string.IsNullOrWhiteSpace(historySearch) ||
+                 order.Id.ToString().Contains(historySearch) ||
+                 order.TableNumber.ToString().Contains(historySearch)))
+            .ToList();
+
+    protected override void OnInitialized()
+    {
+        ExecuteAction(LoadData);
+    }
+
+    // Servislerden güncel kayıtları yükler.
+    private void LoadData()
+    {
+        products = MenuService.GetAll();
+        categories = CategoryService.GetAll();
+        orders = OrderService.GetAll();
+
+        if (discountCategoryId == 0)
+        {
+            discountCategoryId =
+                categories.FirstOrDefault()?.Id ?? 0;
+        }
+    }
+
+    // Aktif siparişi ve sipariş geçmişini günceller.
+    private void RefreshOrder()
+    {
+        if (currentOrder is not null)
+        {
+            currentOrder =
+                OrderService.GetById(currentOrder.Id);
+        }
+
+        orders = OrderService.GetAll();
+    }
+
+    // Sipariş ekranını sıfırlar.
+    // Veritabanındaki sipariş kayıtlarına dokunmaz.
+    private void ResetOrderState()
+    {
+        currentOrder = null;
+        tableNumber = null;
+
+        showCancelConfirmation = false;
+
+        ResetDiscountForm();
+    }
+
+    // Yeni sipariş ekranını hazırlar.
+    private void NewOrder()
+    {
+        ResetOrderState();
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    // İlk üründe otomatik sipariş oluşturur.
+    // Sonraki ürünleri mevcut siparişe ekler.
+    private void AddProduct(int productId)
+    {
+        ExecuteAction(() =>
+        {
+            if (!CanAddProduct)
+            {
+                throw new InvalidOperationException(
+                    "Select a valid table or open an active order.");
+            }
+
+            if (currentOrder is null)
+            {
+                if (tableNumber is not int selectedTable ||
+                    selectedTable <= 0)
+                {
+                    throw new InvalidOperationException(
+                        "Please select a valid table number.");
+                }
+
+                currentOrder = OrderService.CreateWithItem(
+                    selectedTable,
+                    productId);
+            }
+            else
+            {
+                OrderService.AddItem(
+                    currentOrder.Id,
+                    productId,
+                    1);
+            }
+
+            RefreshOrder();
+
+            ReapplyDiscount();
+        });
+    }
+
+    // Sepette ürün miktarını azaltır.
+    private void DecreaseProduct(int productId)
+    {
+        if (!CanEdit || currentOrder is null)
+            return;
+
+        ExecuteAction(() =>
+        {
+            OrderService.DecreaseItemQuantity(
+                currentOrder.Id,
+                productId);
+
+            RefreshOrder();
+
+            ReapplyDiscount();
+        });
+    }
+
+    // Ürünü sepetten tamamen kaldırır.
+    private void RemoveProduct(int productId)
+    {
+        if (!CanEdit || currentOrder is null)
+            return;
+
+        ExecuteAction(() =>
+        {
+            OrderService.RemoveItem(
+                currentOrder.Id,
+                productId);
+
+            RefreshOrder();
+
+            ReapplyDiscount();
+        });
+    }
+
+    // Seçilen indirim stratejisini oluşturur.
+    private IDiscountStrategy BuildDiscountStrategy()
+    {
+        return discountType switch
+        {
+            "percentage" =>
+                new PercentageDiscount(discountPercentage),
+
+            "category" =>
+                new CategoryDiscount(
+                    discountCategoryId,
+                    discountPercentage),
+
+            _ => new NoDiscount()
+        };
+    }
+
+    // Kullanıcı indirim seçeneğini değiştirdiğinde çalışır.
+    private void ApplyDiscount()
+    {
+        ExecuteAction(() =>
+        {
+            ReapplyDiscount();
+        });
+    }
+
+    // Sepet değiştiğinde seçilen indirimi yeniden hesaplar.
+    private void ReapplyDiscount()
+    {
+        if (!CanEdit || currentOrder is null)
+            return;
+
+        if (currentOrder.Items.Count == 0)
+        {
+            ResetDiscountForm();
+            return;
+        }
+
+        OrderService.ApplyDiscount(
+            currentOrder.Id,
+            BuildDiscountStrategy());
+
+        RefreshOrder();
+    }
+
+    // İndirim formunu başlangıç durumuna getirir.
+    private void ResetDiscountForm()
+    {
+        discountType = "none";
+
+        discountPercentage = 10;
+
+        discountCategoryId =
+            categories.FirstOrDefault()?.Id ?? 0;
+    }
+
+    // Siparişi hazırlanıyor durumuna geçirir.
+    private void SendToKitchen()
+    {
+        if (currentOrder is null ||
+            currentOrder.Status != OrderStatus.Pending ||
+            CartItems.Count == 0)
+        {
+            return;
+        }
+
+        ExecuteAction(() =>
+        {
+            OrderService.StartPreparing(currentOrder.Id);
+
+            RefreshOrder();
+
+        }, "Order is now preparing.");
+    }
+
+    // Siparişi tamamlar ve ekranı sıfırlar.
+    private void CompleteOrder()
+    {
+        if (currentOrder is null ||
+            currentOrder.Status != OrderStatus.Preparing)
+        {
+            return;
+        }
+
+        ExecuteAction(() =>
+        {
+            OrderService.Complete(currentOrder.Id);
+
+            // Tamamlanan sipariş geçmişte korunur.
+            // Aktif sipariş ve masa seçimi temizlenir.
+            ResetOrderState();
+
+            RefreshOrder();
+
+        }, "Order completed successfully.");
+    }
+
+    // Siparişi iptal eder ve ekranı sıfırlar.
+    private void CancelOrder()
+    {
+        showCancelConfirmation = false;
+
+        if (!CanEdit || currentOrder is null)
+            return;
+
+        ExecuteAction(() =>
+        {
+            OrderService.Cancel(currentOrder.Id);
+
+            // İptal edilen sipariş geçmişte korunur.
+            // Aktif sipariş ve masa seçimi temizlenir.
+            ResetOrderState();
+
+            RefreshOrder();
+
+        }, "Order cancelled.");
+    }
+
+    // Geçmiş siparişi görüntüler.
+    private void ViewOrder(int id)
+    {
+        ExecuteAction(() =>
+        {
+            currentOrder = OrderService.GetById(id)
+                ?? throw new KeyNotFoundException(
+                    "Order not found.");
+
+            tableNumber = CanEdit
+                ? currentOrder.TableNumber
+                : null;
+
+            showCancelConfirmation = false;
+
+            ResetDiscountForm();
+
+            if (currentOrder.DiscountAmount > 0 && CanEdit)
+            {
+                successMessage =
+                    "Existing discount preserved. Select a discount again before editing items.";
+            }
+        });
+    }
+
+    // Hataları kullanıcıya anlaşılır şekilde gösterir.
+    private void ExecuteAction(
+        Action action,
+        string message = "")
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            action();
+
+            if (!string.IsNullOrWhiteSpace(message))
+            {
+                successMessage = message;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+
+            try
+            {
+                RefreshOrder();
+            }
+            catch
+            {
+                // İlk hata mesajını korur.
+            }
+        }
+    }
+
+    private string GetCategoryName(int id)
+    {
+        return categories
+            .FirstOrDefault(category => category.Id == id)
+            ?.Name ?? "Uncategorized";
+    }
+
+    private static string GetProductIcon(MenuItem product)
+    {
+        return product switch
+        {
+            Drink => "☕",
+            Dessert => "◇",
+            _ => "♨"
+        };
+    }
+
+    private static string StatusClass(OrderStatus status)
+    {
+        return status switch
+        {
+            OrderStatus.Completed => "badge-completed",
+            OrderStatus.Preparing => "badge-preparing",
+            OrderStatus.Cancelled => "badge-cancelled",
+            _ => "badge-pending"
+        };
+    }
+
+    private static string Money(decimal amount)
+    {
+        return "€" + amount.ToString(
+            "N2",
+            CultureInfo.InvariantCulture);
+    }
+}

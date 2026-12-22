@@ -1,0 +1,581 @@
+
+@page "/reports"
+
+@using GastroFlow.Application.Services
+@using GastroFlow.Application.Reports
+@using System.Globalization
+
+@inject ReportService ReportService
+
+<PageTitle>Analytics | GastroFlow</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Restaurant intelligence</div>
+
+        <h1 class="page-title">Numbers tell a story.</h1>
+
+        <p class="page-description">
+            Understand your performance. Make better decisions.
+        </p>
+    </div>
+
+    <button class="gf-button gf-button-secondary"
+            @onclick="LoadReports">
+        ↻ Refresh analytics
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message" role="alert">
+        @errorMessage
+    </div>
+}
+else
+{
+    <div class="analytics-period">
+        <span class="analytics-live-dot"></span>
+        All-time performance
+        <span class="analytics-period-divider"></span>
+        Completed sales only
+    </div>
+
+    @* Temel finansal performans göstergeleri *@
+    <div class="metric-grid">
+
+        <div class="metric-card featured">
+            <div class="metric-label">Net revenue</div>
+
+            <div class="metric-value">
+                @FormatMoney(report.NetRevenue)
+            </div>
+
+            <div class="metric-caption">
+                Revenue after discounts
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Completed orders</div>
+
+            <div class="metric-value">
+                @report.CompletedOrders.ToString("D2")
+            </div>
+
+            <div class="metric-caption">
+                Successfully completed
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Average order</div>
+
+            <div class="metric-value">
+                @FormatMoney(report.AverageOrderValue)
+            </div>
+
+            <div class="metric-caption">
+                Net revenue per completed order
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Total discounts</div>
+
+            <div class="metric-value">
+                @FormatMoney(report.TotalDiscounts)
+            </div>
+
+            <div class="metric-caption">
+                Applied to completed orders
+            </div>
+        </div>
+
+    </div>
+
+    <div class="analytics-grid">
+
+        @* Kategorilerin brüt satış performansını gösteriyoruz *@
+        <section class="gf-card">
+
+            <div class="card-heading">
+                <div>
+                    <h2 class="card-title">Revenue by category</h2>
+
+                    <p class="card-description">
+                        Gross sales distribution
+                    </p>
+                </div>
+
+                <span class="record-count">
+                    @categorySales.Count categories
+                </span>
+            </div>
+
+            @if (categorySales.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-symbol">▥</div>
+
+                    <h3>No sales data yet.</h3>
+
+                    <p>
+                        Complete an order to see category performance.
+                    </p>
+
+                    <a href="/orders"
+                       class="gf-button gf-button-secondary">
+                        Manage orders
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="analytics-bars">
+
+                    @foreach (var category in categorySales)
+                    {
+                        <div class="analytics-bar-item"
+                             @key="category.CategoryId">
+
+                            <div class="analytics-bar-heading">
+
+                                <div>
+                                    <strong>
+                                        @category.CategoryName
+                                    </strong>
+
+                                    <span>
+                                        @category.QuantitySold items sold
+                                    </span>
+                                </div>
+
+                                <strong>
+                                    @FormatMoney(category.GrossRevenue)
+                                </strong>
+
+                            </div>
+
+                            <div class="analytics-bar-track">
+
+                                <div class="analytics-bar-fill"
+                                     style="@GetCategoryBarStyle(category.GrossRevenue)">
+                                </div>
+
+                            </div>
+
+                            <div class="analytics-bar-caption">
+                                @FormatPercentage(
+                                    category.GrossRevenue,
+                                    report.GrossRevenue)
+                                of gross revenue
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </section>
+
+        @* Brüt gelir, indirim ve net gelir ilişkisi *@
+        <section class="gf-card">
+
+            <div class="card-heading">
+                <div>
+                    <h2 class="card-title">Revenue breakdown</h2>
+
+                    <p class="card-description">
+                        From gross sales to net revenue
+                    </p>
+                </div>
+            </div>
+
+            <div class="analytics-ring-wrapper">
+
+                <div class="analytics-ring"
+                     style="@GetRevenueRingStyle()">
+
+                    <div class="analytics-ring-center">
+
+                        <span>NET REVENUE</span>
+
+                        <strong>
+                            @FormatMoney(report.NetRevenue)
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="financial-breakdown">
+
+                <div class="financial-row">
+                    <span>Gross revenue</span>
+
+                    <strong>
+                        @FormatMoney(report.GrossRevenue)
+                    </strong>
+                </div>
+
+                <div class="financial-row">
+
+                    <span>
+                        <i class="legend-dot preparing"></i>
+                        Discounts
+                    </span>
+
+                    <strong>
+                        − @FormatMoney(report.TotalDiscounts)
+                    </strong>
+
+                </div>
+
+                <div class="financial-row financial-total">
+
+                    <span>
+                        <i class="legend-dot completed"></i>
+                        Net revenue
+                    </span>
+
+                    <strong>
+                        @FormatMoney(report.NetRevenue)
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="analytics-insight">
+
+                <div class="eyebrow">Discount rate</div>
+
+                <strong>
+                    @FormatPercentage(
+                        report.TotalDiscounts,
+                        report.GrossRevenue)
+                </strong>
+
+                <p>
+                    Share of gross revenue given as discounts.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    @* Satılan ürünleri miktarlarına göre sıralıyoruz *@
+    <section class="gf-card analytics-section">
+
+        <div class="card-heading">
+
+            <div>
+                <h2 class="card-title">Best-selling products</h2>
+
+                <p class="card-description">
+                    Ranked by quantity sold
+                </p>
+            </div>
+
+            <span class="record-count">
+                @productSales.Count products
+            </span>
+
+        </div>
+
+        @if (productSales.Count == 0)
+        {
+            <div class="empty-state">
+
+                <div class="empty-symbol">↗</div>
+
+                <h3>No product sales yet.</h3>
+
+                <p>
+                    Your best-selling products will appear here.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-container">
+
+                <table class="gf-table">
+
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Product</th>
+                            <th>Units sold</th>
+                            <th>Sales volume</th>
+                            <th>Gross revenue</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (int i = 0; i < productSales.Count; i++)
+                        {
+                            var product = productSales[i];
+
+                            <tr @key="product.ProductId">
+
+                                <td>
+                                    <span class="product-rank @(i == 0 ? "rank-first" : "")">
+                                        @((i + 1).ToString("D2"))
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="ranked-product-name">
+
+                                        <strong>
+                                            @product.ProductName
+                                        </strong>
+
+                                        <span>
+                                            #@product.ProductId.ToString("D3")
+                                        </span>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @product.QuantitySold
+                                </td>
+
+                                <td>
+                                    <div class="mini-bar-track">
+
+                                        <div class="mini-bar-fill"
+                                             style="@GetProductBarStyle(product.QuantitySold)">
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        @FormatMoney(product.GrossRevenue)
+                                    </strong>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </section>
+
+    @* Tüm siparişlerin operasyonel durum özeti *@
+    <section class="gf-card analytics-section">
+
+        <div class="card-heading">
+
+            <div>
+                <h2 class="card-title">Order performance</h2>
+
+                <p class="card-description">
+                    Operational overview of all orders
+                </p>
+            </div>
+
+            <a href="/orders" class="text-link">
+                View orders ↗
+            </a>
+
+        </div>
+
+        <div class="order-performance-grid">
+
+            <div class="performance-item">
+                <span class="legend-dot completed"></span>
+                <span>Completed</span>
+                <strong>@report.CompletedOrders</strong>
+            </div>
+
+            <div class="performance-item">
+                <span class="legend-dot preparing"></span>
+                <span>Preparing</span>
+                <strong>@report.PreparingOrders</strong>
+            </div>
+
+            <div class="performance-item">
+                <span class="legend-dot pending"></span>
+                <span>Pending</span>
+                <strong>@report.PendingOrders</strong>
+            </div>
+
+            <div class="performance-item">
+                <span class="legend-dot cancelled"></span>
+                <span>Cancelled</span>
+                <strong>@report.CancelledOrders</strong>
+            </div>
+
+        </div>
+
+        <div class="completion-summary">
+
+            <div class="total-row">
+
+                <span>Order completion rate</span>
+
+                <strong>
+                    @FormatPercentage(
+                        report.CompletedOrders,
+                        report.TotalOrders)
+                </strong>
+
+            </div>
+
+            <div class="analytics-bar-track">
+
+                <div class="analytics-bar-fill"
+                     style="@GetWidthStyle(report.CompletedOrders, report.TotalOrders)">
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="analytics-footer">
+        Financial metrics include completed orders only.
+        Product and category revenue is shown before discounts.
+    </div>
+}
+
+@code {
+
+    // Rapor verilerini saklıyoruz
+    private SalesReport report = new();
+
+    private IReadOnlyList<ProductSalesReport> productSales =
+        Array.Empty<ProductSalesReport>();
+
+    private IReadOnlyList<CategorySalesReport> categorySales =
+        Array.Empty<CategorySalesReport>();
+
+    private string errorMessage = string.Empty;
+
+    // Sayfa açıldığında raporları yüklüyoruz
+    protected override void OnInitialized()
+    {
+        LoadReports();
+    }
+
+    // Gerçek rapor verilerini servis katmanından alıyoruz
+    private void LoadReports()
+    {
+        errorMessage = string.Empty;
+
+        try
+        {
+            report = ReportService.GetSalesReport();
+
+            productSales = ReportService
+                .GetTopProducts()
+                .OrderByDescending(product => product.QuantitySold)
+                .ThenBy(product => product.ProductId)
+                .ToList();
+
+            categorySales = ReportService
+                .GetCategorySales()
+                .OrderByDescending(category => category.GrossRevenue)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    // Para değerlerini Euro formatında gösteriyoruz
+    private static string FormatMoney(decimal amount)
+    {
+        return "€" + amount.ToString(
+            "N2",
+            CultureInfo.InvariantCulture);
+    }
+
+    // Sıfıra bölme hatasını önleyerek yüzde hesaplıyoruz
+    private static decimal CalculatePercentage(
+        decimal value,
+        decimal total)
+    {
+        if (total <= 0)
+            return 0m;
+
+        return Math.Clamp(
+            value / total * 100m,
+            0m,
+            100m);
+    }
+
+    private static string FormatPercentage(
+        decimal value,
+        decimal total)
+    {
+        return CalculatePercentage(value, total)
+            .ToString("0.0", CultureInfo.InvariantCulture) + "%";
+    }
+
+    // Grafik genişliklerini dinamik olarak oluşturuyoruz
+    private static string GetWidthStyle(
+        decimal value,
+        decimal total)
+    {
+        decimal percentage =
+            CalculatePercentage(value, total);
+
+        return FormattableString.Invariant(
+            $"width: {percentage}%;");
+    }
+
+    // Kategori grafiklerini toplam brüt gelire göre çiziyoruz
+    private string GetCategoryBarStyle(decimal revenue)
+    {
+        return GetWidthStyle(
+            revenue,
+            report.GrossRevenue);
+    }
+
+    // Ürün satış miktarlarını en çok satılan ürünle karşılaştırıyoruz
+    private string GetProductBarStyle(int quantity)
+    {
+        int maximum = productSales.Count == 0
+            ? 0
+            : productSales.Max(product => product.QuantitySold);
+
+        return GetWidthStyle(quantity, maximum);
+    }
+
+    // Net gelir ve indirim oranından halka grafik oluşturuyoruz
+    private string GetRevenueRingStyle()
+    {
+        if (report.GrossRevenue <= 0)
+        {
+            return "background: #eae9e1;";
+        }
+
+        decimal netPercentage = CalculatePercentage(
+            report.NetRevenue,
+            report.GrossRevenue);
+
+        return FormattableString.Invariant(
+            $"background: conic-gradient(#547450 0% {netPercentage}%, #c7b38b {netPercentage}% 100%);");
+    }
+}

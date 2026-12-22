@@ -1,23 +1,77 @@
-﻿@inherits LayoutComponentBase
+﻿
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
+<div class="gf-shell">
+
+    @* Mobil navigasyon kontrolü *@
+    <input type="checkbox"
+           id="sidebar-toggle"
+           class="sidebar-toggle" />
+
+    <label for="sidebar-toggle"
+           class="sidebar-overlay">
+    </label>
+
+    @* Ana navigasyon alanı *@
+    <aside class="gf-sidebar">
         <NavMenu />
+    </aside>
+
+    <div class="gf-workspace">
+
+        @* Üst navigasyon alanı *@
+        <header class="gf-header">
+
+            <div class="header-left">
+
+                <label for="sidebar-toggle"
+                       class="mobile-menu-button"
+                       aria-label="Toggle navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </label>
+
+                <div class="breadcrumb">
+                    <span>GastroFlow</span>
+                    <span class="breadcrumb-divider">/</span>
+                    <strong>Workspace</strong>
+                </div>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="workspace-label">
+                    <span class="status-dot"></span>
+                    Local workspace
+                </div>
+
+                <div class="header-separator"></div>
+
+                <div class="header-avatar">
+                    CF
+                </div>
+
+            </div>
+
+        </header>
+
+        @* Sayfa içerikleri burada gösterilir *@
+        <main class="gf-content">
+            @Body
+        </main>
+
+        <footer class="gf-footer">
+            <span>GastroFlow &copy; 2026</span>
+            <span>Designed for better service.</span>
+        </footer>
+
     </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    An unexpected error occurred.
+    <a href="." class="reload">Reload application</a>
 </div>

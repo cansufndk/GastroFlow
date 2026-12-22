@@ -1,0 +1,649 @@
+
+@page "/benchmarks"
+
+@using GastroFlow.Algorithms.Benchmarks
+@using GastroFlow.Algorithms.Models
+@using System.Globalization
+
+<PageTitle>Benchmarks | GastroFlow</PageTitle>
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">Engineering lab / 03</div>
+
+        <h1 class="page-title">Performance matters.</h1>
+
+        <p class="page-description">
+            Measure, compare and understand algorithm efficiency.
+        </p>
+    </div>
+
+    <button class="gf-button gf-button-primary"
+            disabled="@isRunning"
+            @onclick="RunBenchmark">
+
+        @(isRunning ? "Running benchmark..." : "▶ Run benchmark")
+
+    </button>
+
+</div>
+
+@* Benchmark deneyinin sabit parametreleri *@
+<div class="metric-grid">
+
+    <div class="metric-card">
+        <div class="metric-label">Data structures</div>
+        <div class="metric-value">03</div>
+        <div class="metric-caption">List · BST · AVL</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Maximum dataset</div>
+        <div class="metric-value">10K</div>
+        <div class="metric-caption">Generated records</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Search workload</div>
+        <div class="metric-value">1K</div>
+        <div class="metric-caption">Queries per repetition</div>
+    </div>
+
+    <div class="metric-card featured">
+        <div class="metric-label">Repetitions</div>
+        <div class="metric-value">05</div>
+        <div class="metric-caption">Average execution time</div>
+    </div>
+
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message" role="alert">
+        @errorMessage
+    </div>
+}
+
+@* Deney metodolojisini açıklıyoruz *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Experiment configuration</h2>
+
+            <p class="card-description">
+                Reproducible and controlled performance testing.
+            </p>
+        </div>
+
+        <span class="record-count">Fixed seed: 42</span>
+
+    </div>
+
+    <div class="benchmark-config-grid">
+
+        <div class="benchmark-config-item">
+            <span>Dataset sizes</span>
+            <strong>1,000 / 5,000 / 10,000</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Measurement method</span>
+            <strong>System.Diagnostics.Stopwatch</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Input distribution</span>
+            <strong>Randomized unique IDs</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Search distribution</span>
+            <strong>Existing and missing IDs</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Execution strategy</span>
+            <strong>Warm-up and repeated runs</strong>
+        </div>
+
+        <div class="benchmark-config-item">
+            <span>Runtime</span>
+            <strong>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription</strong>
+        </div>
+
+    </div>
+
+</section>
+
+@if (isRunning)
+{
+    <section class="gf-card analytics-section">
+
+        <div class="benchmark-loading">
+
+            <div class="benchmark-spinner"></div>
+
+            <h2>Running performance experiment.</h2>
+
+            <p>
+                Executing insertion and search workloads
+                across all three data structures.
+            </p>
+
+        </div>
+
+    </section>
+}
+else if (results.Count == 0)
+{
+    <section class="gf-card analytics-section">
+
+        <div class="empty-state">
+
+            <div class="empty-symbol">⌁</div>
+
+            <h3>Ready to measure.</h3>
+
+            <p>
+                Run the benchmark to generate real performance results.
+            </p>
+
+            <button class="gf-button gf-button-primary"
+                    @onclick="RunBenchmark">
+                Run experiment
+            </button>
+
+        </div>
+
+    </section>
+}
+else
+{
+    <div class="gf-success feedback-message">
+
+        Benchmark completed successfully.
+        @results.Count measurement groups generated.
+
+    </div>
+
+    @* Seçilen veri boyutuna ait grafikler *@
+    <section class="gf-card analytics-section">
+
+        <div class="card-heading">
+
+            <div>
+                <h2 class="card-title">Performance comparison</h2>
+
+                <p class="card-description">
+                    Average execution time in milliseconds.
+                    Lower is better.
+                </p>
+            </div>
+
+            <select class="gf-select benchmark-select"
+                    aria-label="Dataset size"
+                    @bind="selectedDataset">
+
+                <option value="1000">1,000 records</option>
+                <option value="5000">5,000 records</option>
+                <option value="10000">10,000 records</option>
+
+            </select>
+
+        </div>
+
+        <div class="benchmark-chart-grid">
+
+            <div class="benchmark-chart">
+
+                <div class="eyebrow">01 / Insertion</div>
+
+                <h3>Insert performance</h3>
+
+                @foreach (var result in SelectedResults)
+                {
+                    <div class="benchmark-bar-item">
+
+                        <div class="benchmark-bar-heading">
+
+                            <strong>@result.Structure</strong>
+
+                            <span>
+                                @FormatTime(result.InsertMilliseconds) ms
+                            </span>
+
+                        </div>
+
+                        <div class="benchmark-bar-track">
+
+                            <div class="benchmark-bar-fill @GetStructureClass(result.Structure)"
+                                 style="@GetBarStyle(result.InsertMilliseconds, MaxInsertTime)">
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+                <div class="benchmark-winner">
+
+                    Fastest insertion:
+                    <strong>@FastestInsert?.Structure</strong>
+
+                </div>
+
+            </div>
+
+            <div class="benchmark-chart">
+
+                <div class="eyebrow">02 / Search</div>
+
+                <h3>Search performance</h3>
+
+                @foreach (var result in SelectedResults)
+                {
+                    <div class="benchmark-bar-item">
+
+                        <div class="benchmark-bar-heading">
+
+                            <strong>@result.Structure</strong>
+
+                            <span>
+                                @FormatTime(result.SearchMilliseconds) ms
+                            </span>
+
+                        </div>
+
+                        <div class="benchmark-bar-track">
+
+                            <div class="benchmark-bar-fill @GetStructureClass(result.Structure)"
+                                 style="@GetBarStyle(result.SearchMilliseconds, MaxSearchTime)">
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+                <div class="benchmark-winner">
+
+                    Fastest search:
+                    <strong>@FastestSearch?.Structure</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    @* Tüm deney sonuçlarını tablo halinde gösteriyoruz *@
+    <section class="gf-card analytics-section">
+
+        <div class="card-heading">
+
+            <div>
+                <h2 class="card-title">Measurement results</h2>
+
+                <p class="card-description">
+                    Complete benchmark results across all dataset sizes.
+                </p>
+            </div>
+
+            <span class="record-count">
+                @results.Count results
+            </span>
+
+        </div>
+
+        <div class="table-container">
+
+            <table class="gf-table benchmark-table">
+
+                <thead>
+                    <tr>
+                        <th>Structure</th>
+                        <th>Records</th>
+                        <th>Insert (ms)</th>
+                        <th>Search (ms)</th>
+                        <th>Queries</th>
+                        <th>Found</th>
+                        <th>Runs</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var result in results.OrderBy(r => r.DatasetSize))
+                    {
+                        <tr>
+
+                            <td>
+
+                                <div class="benchmark-structure">
+
+                                    <span class="benchmark-color-dot @GetStructureClass(result.Structure)">
+                                    </span>
+
+                                    <strong>@result.Structure</strong>
+
+                                </div>
+
+                            </td>
+
+                            <td>@result.DatasetSize.ToString("N0")</td>
+
+                            <td>
+                                @FormatTime(result.InsertMilliseconds)
+                            </td>
+
+                            <td>
+                                @FormatTime(result.SearchMilliseconds)
+                            </td>
+
+                            <td>@result.SearchOperations</td>
+
+                            <td>@result.FoundRecords</td>
+
+                            <td>@result.Repetitions</td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    @* Deney sonuçlarını teorik karmaşıklıkla karşılaştırıyoruz *@
+    <div class="lab-grid">
+
+        <section class="gf-card">
+
+            <div class="eyebrow">Observed performance</div>
+
+            <h2 class="form-title">What the data tells us.</h2>
+
+            <div class="benchmark-analysis">
+
+                <div class="benchmark-analysis-item">
+
+                    <span>Fastest insertion</span>
+
+                    <strong>@FastestInsert?.Structure</strong>
+
+                    <p>
+                        @FormatTime(FastestInsert?.InsertMilliseconds ?? 0)
+                        ms for @selectedDataset.ToString("N0") records.
+                    </p>
+
+                </div>
+
+                <div class="benchmark-analysis-item">
+
+                    <span>Fastest search</span>
+
+                    <strong>@FastestSearch?.Structure</strong>
+
+                    <p>
+                        @FormatTime(FastestSearch?.SearchMilliseconds ?? 0)
+                        ms for 1,000 search operations.
+                    </p>
+
+                </div>
+
+                <div class="benchmark-analysis-item">
+
+                    <span>Search consistency</span>
+
+                    <strong>
+                        @(SearchResultsMatch()
+                            ? "Verified"
+                            : "Mismatch")
+                    </strong>
+
+                    <p>
+                        Compares the number of successful searches
+                        across all structures for each dataset.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="gf-card">
+
+            <div class="eyebrow">Theoretical performance</div>
+
+            <h2 class="form-title">Understanding Big-O.</h2>
+
+            <div class="benchmark-theory">
+
+                <div>
+
+                    <strong>List — O(n)</strong>
+
+                    <p>
+                        Linear search examines records sequentially.
+                        Insertion also checks for duplicate IDs.
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <strong>BST — O(h)</strong>
+
+                    <p>
+                        Performance depends on tree height.
+                        A skewed tree can reach O(n).
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <strong>AVL — O(log n)</strong>
+
+                    <p>
+                        Rotations maintain a balanced tree,
+                        guaranteeing logarithmic search complexity.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="lab-operation-info">
+                The fastest structure in a single experiment
+                is not necessarily the best structure for every workload.
+            </div>
+
+        </section>
+
+    </div>
+}
+
+@* Deneyin sınırlamalarını açıkça belirtiyoruz *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Experimental limitations</h2>
+
+            <p class="card-description">
+                Understanding the reliability of measured results.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="benchmark-limitations">
+
+        <p>
+            Execution times may vary due to CPU scheduling,
+            garbage collection, JIT compilation and system load.
+        </p>
+
+        <p>
+            The benchmark uses randomized insertion order.
+            It does not directly measure the worst-case behavior
+            of an unbalanced BST.
+        </p>
+
+        <p>
+            Measurements represent total workload execution time,
+            averaged across five repetitions.
+        </p>
+
+        <p>
+            Matching search counts support consistency,
+            but do not replace individual correctness tests.
+        </p>
+
+        <p>
+            Browser-triggered measurements may differ from
+            standalone Release-mode benchmark results.
+        </p>
+
+    </div>
+
+</section>
+
+@code {
+
+    // Gerçek benchmark sonuçlarını saklıyoruz
+    private IReadOnlyList<BenchmarkResult> results =
+        Array.Empty<BenchmarkResult>();
+
+    private bool isRunning;
+
+    private string errorMessage = string.Empty;
+
+    private int selectedDataset = 10000;
+
+    // Seçilen veri boyutuna ait sonuçları filtreliyoruz
+    private IReadOnlyList<BenchmarkResult> SelectedResults =>
+        results
+            .Where(result =>
+                result.DatasetSize == selectedDataset)
+            .ToList();
+
+    // Grafiklerin maksimum değerlerini hesaplıyoruz
+    private double MaxInsertTime =>
+        SelectedResults.Count == 0
+            ? 0
+            : SelectedResults.Max(
+                result => result.InsertMilliseconds);
+
+    private double MaxSearchTime =>
+        SelectedResults.Count == 0
+            ? 0
+            : SelectedResults.Max(
+                result => result.SearchMilliseconds);
+
+    // En hızlı veri yapılarını gerçek ölçümlerden belirliyoruz
+    private BenchmarkResult? FastestInsert =>
+        SelectedResults
+            .OrderBy(result => result.InsertMilliseconds)
+            .FirstOrDefault();
+
+    private BenchmarkResult? FastestSearch =>
+        SelectedResults
+            .OrderBy(result => result.SearchMilliseconds)
+            .FirstOrDefault();
+
+    // Benchmark işlemini arayüzü engellemeden çalıştırıyoruz
+    private async Task RunBenchmark()
+    {
+        if (isRunning)
+            return;
+
+        isRunning = true;
+
+        errorMessage = string.Empty;
+
+        results = Array.Empty<BenchmarkResult>();
+
+        try
+        {
+            results = await Task.Run(() =>
+            {
+                var benchmark = new BenchmarkService();
+
+                return benchmark.Run(
+                    datasetSizes: new[] { 1000, 5000, 10000 },
+                    searchCount: 1000,
+                    repetitions: 5)
+                    .ToList();
+            });
+        }
+        catch (Exception ex)
+        {
+            errorMessage =
+                $"Benchmark execution failed: {ex.Message}";
+        }
+        finally
+        {
+            isRunning = false;
+        }
+    }
+
+    // Her veri boyutunda başarılı arama sayılarını karşılaştırıyoruz
+    private bool SearchResultsMatch()
+    {
+        if (results.Count == 0)
+            return false;
+
+        return results
+            .GroupBy(result => result.DatasetSize)
+            .All(group =>
+                group.Count() == 3 &&
+                group.Select(result => result.FoundRecords)
+                    .Distinct()
+                    .Count() == 1);
+    }
+
+    // Ölçüm değerlerini tutarlı biçimde gösteriyoruz
+    private static string FormatTime(double milliseconds)
+    {
+        return milliseconds.ToString(
+            "F6",
+            CultureInfo.InvariantCulture);
+    }
+
+    // Grafik genişliklerini ölçülen değerlere göre hesaplıyoruz
+    private static string GetBarStyle(
+        double value,
+        double maximum)
+    {
+        double percentage = maximum <= 0
+            ? 0
+            : Math.Clamp(value / maximum * 100, 0, 100);
+
+        return FormattableString.Invariant(
+            $"width: {percentage}%;");
+    }
+
+    // Veri yapılarına ait grafik renklerini belirliyoruz
+    private static string GetStructureClass(string structure)
+    {
+        return structure.ToUpperInvariant() switch
+        {
+            "LIST" => "benchmark-list",
+            "BST" => "benchmark-bst",
+            "AVL" => "benchmark-avl",
+            _ => "benchmark-list"
+        };
+    }
+}

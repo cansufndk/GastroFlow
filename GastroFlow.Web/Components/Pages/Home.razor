@@ -1,7 +1,339 @@
-﻿@page "/"
+﻿
+@page "/"
 
-<PageTitle>Home</PageTitle>
+@using GastroFlow.Application.Services
+@using GastroFlow.Application.Reports
+@using GastroFlow.Domain.Models
 
-<h1>Hello, world!</h1>
+@inject ReportService ReportService
+@inject MenuService MenuService
+@inject OrderService OrderService
 
-Welcome to your new app.
+<PageTitle>Overview | GastroFlow</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">
+            Your restaurant, in sync.
+        </div>
+
+        <h1 class="page-title">
+            Restaurant overview.
+        </h1>
+
+        <p class="page-description">
+            A clear view of everything that matters.
+        </p>
+    </div>
+
+    <a href="/orders"
+       class="gf-button gf-button-primary">
+        + Create order
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="gf-alert">
+        @errorMessage
+    </div>
+}
+else
+{
+    @* Gerçek sistem verilerinden oluşturulan özet kartları *@
+    <div class="metric-grid">
+
+        <div class="metric-card featured">
+            <div class="metric-label">Net Revenue</div>
+            <div class="metric-value">
+                @FormatMoney(report.NetRevenue)
+            </div>
+            <div class="metric-caption">Completed sales</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Total Orders</div>
+            <div class="metric-value">
+                @report.TotalOrders.ToString("D2")
+            </div>
+            <div class="metric-caption">All restaurant orders</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Active Orders</div>
+            <div class="metric-value">
+                @((report.PendingOrders + report.PreparingOrders).ToString("D2"))
+            </div>
+            <div class="metric-caption">Currently in progress</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Menu Items</div>
+            <div class="metric-value">
+                @menuCount.ToString("D2")
+            </div>
+            <div class="metric-caption">Registered products</div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+        @* Satış gelirlerinin özeti *@
+        <section class="gf-card">
+
+            <div class="card-heading">
+                <div>
+                    <h2 class="card-title">Sales overview</h2>
+                    <p class="card-description">
+                        Completed order performance
+                    </p>
+                </div>
+
+                <a href="/reports" class="text-link">
+                    View analytics ↗
+                </a>
+            </div>
+
+            <div class="revenue-summary">
+                <span>Total net revenue</span>
+                <strong>@FormatMoney(report.NetRevenue)</strong>
+            </div>
+
+            <div class="revenue-details">
+
+                <div>
+                    <span>Gross revenue</span>
+                    <strong>@FormatMoney(report.GrossRevenue)</strong>
+                </div>
+
+                <div>
+                    <span>Total discounts</span>
+                    <strong>@FormatMoney(report.TotalDiscounts)</strong>
+                </div>
+
+                <div>
+                    <span>Average order</span>
+                    <strong>@FormatMoney(report.AverageOrderValue)</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        @* Sipariş durumlarının dağılımı *@
+        <section class="gf-card">
+
+            <h2 class="card-title">Order activity</h2>
+
+            <p class="card-description">
+                Current order distribution
+            </p>
+
+            <div class="activity-content">
+
+                <div class="activity-ring"
+                     style="@GetRingStyle()">
+
+                    <div class="activity-ring-center">
+                        <strong>@report.TotalOrders</strong>
+                        <span>ORDERS</span>
+                    </div>
+
+                </div>
+
+                <div class="activity-legend">
+
+                    <div class="legend-row">
+                        <span class="legend-dot completed"></span>
+                        <span>Completed</span>
+                        <strong>@report.CompletedOrders</strong>
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="legend-dot preparing"></span>
+                        <span>Preparing</span>
+                        <strong>@report.PreparingOrders</strong>
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="legend-dot pending"></span>
+                        <span>Pending</span>
+                        <strong>@report.PendingOrders</strong>
+                    </div>
+
+                    <div class="legend-row">
+                        <span class="legend-dot cancelled"></span>
+                        <span>Cancelled</span>
+                        <strong>@report.CancelledOrders</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    @* Son oluşturulan beş sipariş *@
+    <section class="gf-card">
+
+        <div class="card-heading">
+
+            <div>
+                <h2 class="card-title">Recent orders</h2>
+                <p class="card-description">
+                    Your latest restaurant activity
+                </p>
+            </div>
+
+            <a href="/orders" class="text-link">
+                View all orders ↗
+            </a>
+
+        </div>
+
+        @if (recentOrders.Count == 0)
+        {
+            <div class="empty-state">
+
+                <div class="empty-symbol">▤</div>
+
+                <h3>No orders yet.</h3>
+
+                <p>Your restaurant activity will appear here.</p>
+
+                <a href="/orders"
+                   class="gf-button gf-button-secondary">
+                    Create your first order
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="table-container">
+
+                <table class="gf-table">
+
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Table</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var order in recentOrders)
+                        {
+                            <tr>
+                                <td>
+                                    #@order.Id.ToString("D4")
+                                </td>
+
+                                <td>
+                                    Table @order.TableNumber
+                                </td>
+
+                                <td>
+                                    @order.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="gf-badge @GetStatusClass(order)">
+                                        @order.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        @FormatMoney(order.Total)
+                                    </strong>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </section>
+}
+
+@code {
+
+    // Dashboard üzerinde gösterilecek veriler
+    private SalesReport report = new();
+
+    private IReadOnlyList<Order> recentOrders =
+        Array.Empty<Order>();
+
+    private int menuCount;
+
+    private string errorMessage = string.Empty;
+
+    // Sayfa açıldığında servislerden gerçek verileri alıyoruz
+    protected override void OnInitialized()
+    {
+        try
+        {
+            report = ReportService.GetSalesReport();
+
+            menuCount = MenuService.GetAll().Count;
+
+            recentOrders = OrderService
+                .GetAll()
+                .OrderByDescending(order => order.CreatedAt)
+                .Take(5)
+                .ToList();
+        }
+        catch (Exception)
+        {
+            errorMessage =
+                "Dashboard data could not be loaded. Please check your data files.";
+        }
+    }
+
+    // Para değerlerini Euro formatında gösteriyoruz
+    private static string FormatMoney(decimal amount)
+    {
+        return "€" + amount.ToString(
+            "N2",
+            System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    // Sipariş durumuna göre CSS sınıfını belirliyoruz
+    private static string GetStatusClass(Order order)
+    {
+        return $"badge-{order.Status.ToString().ToLowerInvariant()}";
+    }
+
+    // Sipariş sayılarına göre dinamik halka grafik oluşturuyoruz
+    private string GetRingStyle()
+    {
+        if (report.TotalOrders == 0)
+        {
+            return "background: #eae9e1;";
+        }
+
+        double completed =
+            report.CompletedOrders * 100.0 / report.TotalOrders;
+
+        double preparing = completed +
+            report.PreparingOrders * 100.0 / report.TotalOrders;
+
+        double pending = preparing +
+            report.PendingOrders * 100.0 / report.TotalOrders;
+
+        return FormattableString.Invariant(
+            $"background: conic-gradient(#547450 0% {completed}%, #c7b38b {completed}% {preparing}%, #9daab6 {preparing}% {pending}%, #b99b95 {pending}% 100%);");
+    }
+}

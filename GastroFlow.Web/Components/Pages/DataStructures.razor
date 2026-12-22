@@ -1,0 +1,725 @@
+
+@page "/data-structures"
+
+@using GastroFlow.Algorithms.Models
+@using GastroFlow.Algorithms.Interfaces
+@using GastroFlow.Algorithms.Linear
+@using GastroFlow.Algorithms.Trees
+@using GastroFlow.Algorithms.Sorting
+@using GastroFlow.Algorithms.Generators
+@using System.Globalization
+
+<PageTitle>Data Structures | GastroFlow</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Engineering lab / 01</div>
+        <h1 class="page-title">Beyond the interface.</h1>
+        <p class="page-description">
+            Explore the structures behind efficient software.
+        </p>
+    </div>
+
+    <div class="table-actions">
+        <button class="gf-button gf-button-secondary"
+                @onclick="ResetLab">
+            Reset lab
+        </button>
+
+        <button class="gf-button gf-button-primary"
+                @onclick="LoadSampleData">
+            Load sample data
+        </button>
+    </div>
+</div>
+
+@* Veri yapılarının mevcut durumunu gösteriyoruz *@
+<div class="metric-grid menu-metrics">
+
+    <div class="metric-card">
+        <div class="metric-label">01 / Linear structure</div>
+        <div class="metric-value">List</div>
+        <div class="metric-caption">
+            @listStore.Count records · O(n) search
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">02 / Binary search tree</div>
+        <div class="metric-value">BST</div>
+        <div class="metric-caption">
+            @bstStore.Count records · O(h) search
+        </div>
+    </div>
+
+    <div class="metric-card featured">
+        <div class="metric-label">03 / Balanced tree</div>
+        <div class="metric-value">AVL</div>
+        <div class="metric-caption">
+            @avlStore.Count records · O(log n) search
+        </div>
+    </div>
+
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message" role="alert">
+        @errorMessage
+    </div>
+}
+
+<div class="lab-grid">
+
+    @* Algoritma işlemlerinin yönetildiği form *@
+    <section class="gf-card">
+
+        <div class="card-heading">
+            <div>
+                <h2 class="card-title">Operation workspace</h2>
+                <p class="card-description">
+                    Execute the same operation on all three structures.
+                </p>
+            </div>
+        </div>
+
+        <div class="operation-tabs">
+
+            @foreach (var operation in operations)
+            {
+                <button class="operation-tab @(selectedOperation == operation ? "active" : "")"
+                        @onclick="() => SelectOperation(operation)">
+                    @operation
+                </button>
+            }
+
+        </div>
+
+        <form @onsubmit="ExecuteOperation"
+              @onsubmit:preventDefault="true">
+
+            <div class="gf-field">
+
+                <label for="record-id">Record ID</label>
+
+                <input id="record-id"
+                       type="number"
+                       min="1"
+                       required
+                       class="gf-input"
+                       @bind="recordId" />
+
+            </div>
+
+            @if (selectedOperation == "Insert" ||
+                 selectedOperation == "Update")
+            {
+                <div class="gf-field">
+
+                    <label for="record-name">Product name</label>
+
+                    <input id="record-name"
+                           class="gf-input"
+                           placeholder="e.g. Espresso"
+                           required
+                           @bind="recordName" />
+
+                </div>
+
+                <div class="gf-field">
+
+                    <label for="record-price">Price (€)</label>
+
+                    <input id="record-price"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           required
+                           class="gf-input"
+                           @bind="recordPrice" />
+
+                </div>
+            }
+
+            <div class="lab-operation-info">
+                @GetOperationDescription()
+            </div>
+
+            <button type="submit"
+                    class="gf-button gf-button-primary full-width">
+
+                Execute @selectedOperation.ToLowerInvariant()
+
+            </button>
+
+        </form>
+
+    </section>
+
+    @* Gerçek AVL ağacının durumunu gösteriyoruz *@
+    <section class="gf-card">
+
+        <div class="eyebrow">Structure diagnostics</div>
+
+        <h2 class="form-title">Inside the AVL.</h2>
+
+        <p class="card-description">
+            Live properties of the balanced search tree.
+        </p>
+
+        <div class="diagnostic-grid">
+
+            <div class="diagnostic-item">
+                <span>Tree height</span>
+                <strong>@avlStore.Height</strong>
+            </div>
+
+            <div class="diagnostic-item">
+                <span>Root ID</span>
+                <strong>@(avlStore.RootId?.ToString() ?? "—")</strong>
+            </div>
+
+            <div class="diagnostic-item">
+                <span>Rotations</span>
+                <strong>@avlStore.RotationCount</strong>
+            </div>
+
+            <div class="diagnostic-item">
+                <span>Last rotation</span>
+                <strong>@avlStore.LastRotation</strong>
+            </div>
+
+        </div>
+
+        <div class="lab-health">
+
+            <span class="legend-dot @(avlStore.IsBalanced() ? "completed" : "cancelled")"></span>
+
+            @(avlStore.IsBalanced()
+                ? "AVL balance condition satisfied."
+                : "AVL balance condition failed.")
+
+        </div>
+
+        <div class="lab-health">
+
+            <span class="legend-dot @(StoresMatch() ? "completed" : "cancelled")"></span>
+
+            @(StoresMatch()
+                ? "All structures contain identical records."
+                : "Record consistency check failed.")
+
+        </div>
+
+        <a href="/avl-studio"
+           class="gf-button gf-button-secondary full-width">
+            Explore AVL Studio ↗
+        </a>
+
+    </section>
+
+</div>
+
+@* Algoritmaların gerçek işlem sonuçları *@
+<section class="lab-console">
+
+    <div class="console-header">
+
+        <div>
+            <span class="console-dot"></span>
+            <strong>Execution console</strong>
+        </div>
+
+        <button class="console-clear"
+                @onclick="ClearConsole">
+            Clear
+        </button>
+
+    </div>
+
+    <div class="console-body">
+
+        @if (executionLogs.Count == 0)
+        {
+            <div class="console-muted">
+                Waiting for an operation...
+            </div>
+        }
+        else
+        {
+            @foreach (var log in executionLogs)
+            {
+                <div class="console-line">
+                    <span class="console-prompt">›</span>
+                    @log
+                </div>
+            }
+        }
+
+    </div>
+
+</section>
+
+@* Veri yapılarındaki kayıtları ve Merge Sort sonucunu gösteriyoruz *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+
+        <div>
+            <h2 class="card-title">Record collection</h2>
+            <p class="card-description">
+                Inspect records and compare ordering methods.
+            </p>
+        </div>
+
+        <span class="record-count">
+            @DisplayedRecords.Count records
+        </span>
+
+    </div>
+
+    <div class="history-filters">
+
+        <select class="gf-select"
+                aria-label="Select data structure"
+                @bind="selectedStructure">
+
+            <option value="List">List</option>
+            <option value="BST">Binary Search Tree</option>
+            <option value="AVL">AVL Tree</option>
+
+        </select>
+
+        <select class="gf-select"
+                aria-label="Select sorting method"
+                @bind="sortMode">
+
+            <option value="id">Ordered by ID</option>
+            <option value="price">Merge Sort by price</option>
+
+        </select>
+
+    </div>
+
+    <div class="lab-operation-info">
+        @GetSortingDescription()
+    </div>
+
+    @if (DisplayedRecords.Count == 0)
+    {
+        <div class="empty-state">
+
+            <div class="empty-symbol">⌘</div>
+
+            <h3>No records yet.</h3>
+
+            <p>
+                Insert a record or load generated sample data.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="table-container">
+
+            <table class="gf-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product name</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var record in DisplayedRecords)
+                    {
+                        <tr @key="record.Id">
+                            <td>#@record.Id.ToString("D3")</td>
+                            <td><strong>@record.Name</strong></td>
+                            <td>@FormatMoney(record.Price)</td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</section>
+
+@* Teorik zaman karmaşıklığı karşılaştırması *@
+<section class="gf-card analytics-section">
+
+    <div class="card-heading">
+        <div>
+            <h2 class="card-title">Complexity reference</h2>
+            <p class="card-description">
+                Theoretical performance of our implementations.
+            </p>
+        </div>
+    </div>
+
+    <div class="table-container">
+
+        <table class="gf-table complexity-table">
+
+            <thead>
+                <tr>
+                    <th>Operation</th>
+                    <th>List</th>
+                    <th>BST</th>
+                    <th>AVL</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Insert</td>
+                    <td>O(n)</td>
+                    <td>O(h)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>Search</td>
+                    <td>O(n)</td>
+                    <td>O(h)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>Update</td>
+                    <td>O(n)</td>
+                    <td>O(h)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>Delete</td>
+                    <td>O(n)</td>
+                    <td>O(h)</td>
+                    <td>O(log n)</td>
+                </tr>
+                <tr>
+                    <td>Ordered listing</td>
+                    <td>O(n log n)</td>
+                    <td>O(n)</td>
+                    <td>O(n)</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="analytics-footer">
+        n = number of records. h = tree height.
+        An unbalanced BST can reach O(n) search complexity.
+        List insertion includes duplicate ID validation.
+    </div>
+
+</section>
+
+@code {
+
+    // Üç farklı veri yapısını bellekte oluşturuyoruz
+    private ListStore listStore = new();
+    private BinarySearchTree bstStore = new();
+    private AvlTree avlStore = new();
+
+    // Ortak arayüz sayesinde aynı işlemleri farklı yapılarda çalıştırıyoruz
+    private (string Name, IRecordStore Store)[] Stores =>
+        new (string, IRecordStore)[]
+        {
+            ("LIST", listStore),
+            ("BST", bstStore),
+            ("AVL", avlStore)
+        };
+
+    private readonly string[] operations =
+    {
+        "Insert", "Search", "Update", "Delete"
+    };
+
+    private string selectedOperation = "Insert";
+    private string selectedStructure = "AVL";
+    private string sortMode = "id";
+
+    private int recordId = 1;
+    private string recordName = string.Empty;
+    private decimal recordPrice = 1m;
+
+    private string errorMessage = string.Empty;
+
+    private readonly List<string> executionLogs = new();
+
+    // Seçilen veri yapısının kayıtlarını alıyoruz
+    private IReadOnlyList<MenuRecord> DisplayedRecords
+    {
+        get
+        {
+            IRecordStore store = selectedStructure switch
+            {
+                "List" => listStore,
+                "BST" => bstStore,
+                _ => avlStore
+            };
+
+            var records = store.GetAllOrdered();
+
+            // Fiyat sıralamasında kendi Merge Sort algoritmamızı kullanıyoruz
+            return sortMode == "price"
+                ? MergeSort.SortByPrice(records)
+                : records;
+        }
+    }
+
+    private void SelectOperation(string operation)
+    {
+        selectedOperation = operation;
+        errorMessage = string.Empty;
+    }
+
+    // Kullanıcının seçtiği işlemi üç veri yapısında çalıştırıyoruz
+    private void ExecuteOperation()
+    {
+        errorMessage = string.Empty;
+
+        try
+        {
+            if (recordId <= 0)
+            {
+                throw new ArgumentException(
+                    "Record ID must be greater than zero.");
+            }
+
+            MenuRecord? record = null;
+
+            if (selectedOperation == "Insert" ||
+                selectedOperation == "Update")
+            {
+                record = new MenuRecord(
+                    recordId,
+                    recordName,
+                    recordPrice);
+            }
+
+            AddLog($"Executing {selectedOperation}: ID {recordId}");
+
+            foreach (var entry in Stores)
+            {
+                switch (selectedOperation)
+                {
+                    case "Insert":
+
+                        bool inserted =
+                            entry.Store.Insert(record!);
+
+                        AddLog(inserted
+                            ? $"[{entry.Name}] Insert successful."
+                            : $"[{entry.Name}] Duplicate ID rejected.");
+
+                        break;
+
+                    case "Search":
+
+                        var found = entry.Store.Search(recordId);
+
+                        AddLog(found is not null
+                            ? $"[{entry.Name}] Found: {found.Name}, {FormatMoney(found.Price)}."
+                            : $"[{entry.Name}] Record not found.");
+
+                        break;
+
+                    case "Update":
+
+                        bool updated =
+                            entry.Store.Update(record!);
+
+                        AddLog(updated
+                            ? $"[{entry.Name}] Update successful."
+                            : $"[{entry.Name}] Record not found.");
+
+                        break;
+
+                    case "Delete":
+
+                        bool deleted =
+                            entry.Store.Delete(recordId);
+
+                        AddLog(deleted
+                            ? $"[{entry.Name}] Delete successful."
+                            : $"[{entry.Name}] Record not found.");
+
+                        break;
+                }
+            }
+
+            if (selectedOperation == "Insert" ||
+                selectedOperation == "Delete")
+            {
+                AddLog($"[AVL] Last rotation: {avlStore.LastRotation}.");
+            }
+
+            AddLog(StoresMatch()
+                ? "[CHECK] All structures contain identical records."
+                : "[CHECK] Record consistency failed.");
+
+            AddLog(avlStore.IsBalanced()
+                ? "[CHECK] AVL balance verified."
+                : "[CHECK] AVL balance failed.");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            AddLog($"[ERROR] {ex.Message}");
+        }
+    }
+
+    // Sabit seed ile aynı örnek kayıtları oluşturuyoruz
+    private void LoadSampleData()
+    {
+        ResetLab();
+
+        try
+        {
+            var records = DataGenerator.Generate(
+                10,
+                seed: 42,
+                shuffle: true);
+
+            foreach (var record in records)
+            {
+                foreach (var entry in Stores)
+                {
+                    if (!entry.Store.Insert(record))
+                    {
+                        throw new InvalidOperationException(
+                            "Sample record could not be inserted.");
+                    }
+                }
+            }
+
+            recordId = records.Max(record => record.Id) + 1;
+
+            AddLog("[SYSTEM] Generated 10 sample records.");
+            AddLog("[SYSTEM] Fixed random seed: 42.");
+
+            AddLog($"[LIST] {listStore.Count} records.");
+            AddLog($"[BST] {bstStore.Count} records.");
+            AddLog($"[AVL] {avlStore.Count} records.");
+
+            AddLog($"[AVL] Tree height: {avlStore.Height}.");
+            AddLog($"[AVL] Rotations: {avlStore.RotationCount}.");
+
+            AddLog(StoresMatch()
+                ? "[CHECK] Record consistency verified."
+                : "[CHECK] Record consistency failed.");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            AddLog($"[ERROR] {ex.Message}");
+        }
+    }
+
+    // Veri yapılarının kayıtlarını içerik olarak karşılaştırıyoruz
+    private bool StoresMatch()
+    {
+        var baseline = listStore.GetAllOrdered()
+            .Select(record =>
+                (record.Id, record.Name, record.Price));
+
+        var bstRecords = bstStore.GetAllOrdered()
+            .Select(record =>
+                (record.Id, record.Name, record.Price));
+
+        var avlRecords = avlStore.GetAllOrdered()
+            .Select(record =>
+                (record.Id, record.Name, record.Price));
+
+        return baseline.SequenceEqual(bstRecords) &&
+               baseline.SequenceEqual(avlRecords);
+    }
+
+    // Laboratuvar verilerini sıfırlıyoruz
+    private void ResetLab()
+    {
+        listStore = new ListStore();
+        bstStore = new BinarySearchTree();
+        avlStore = new AvlTree();
+
+        recordId = 1;
+        recordName = string.Empty;
+        recordPrice = 1m;
+
+        selectedOperation = "Insert";
+        selectedStructure = "AVL";
+        sortMode = "id";
+
+        errorMessage = string.Empty;
+
+        executionLogs.Clear();
+
+        AddLog("[SYSTEM] Lab initialized.");
+    }
+
+    // İşlem geçmişini sınırlı boyutta tutuyoruz
+    private void AddLog(string message)
+    {
+        executionLogs.Add(message);
+
+        if (executionLogs.Count > 100)
+        {
+            executionLogs.RemoveAt(0);
+        }
+    }
+
+    private void ClearConsole()
+    {
+        executionLogs.Clear();
+    }
+
+    private string GetOperationDescription()
+    {
+        return selectedOperation switch
+        {
+            "Insert" =>
+                "Insert a new record. Duplicate IDs are rejected.",
+
+            "Search" =>
+                "Find an existing record using its unique ID.",
+
+            "Update" =>
+                "Update the name and price without changing the ID.",
+
+            "Delete" =>
+                "Remove the record from all three structures.",
+
+            _ => string.Empty
+        };
+    }
+
+    // Kullanılan sıralama yöntemini açıklıyoruz
+    private string GetSortingDescription()
+    {
+        if (sortMode == "price")
+        {
+            return "Custom Merge Sort — ascending price, O(n log n).";
+        }
+
+        return selectedStructure == "List"
+            ? "Custom Merge Sort — ascending ID, O(n log n)."
+            : "In-order tree traversal — ascending ID, O(n).";
+    }
+
+    private static string FormatMoney(decimal amount)
+    {
+        return "€" + amount.ToString(
+            "N2",
+            CultureInfo.InvariantCulture);
+    }
+}

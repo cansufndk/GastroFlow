@@ -1,0 +1,801 @@
+
+@page "/menu"
+
+@using GastroFlow.Application.Services
+@using GastroFlow.Domain.Models
+
+@inject MenuService MenuService
+@inject CategoryService CategoryService
+
+<PageTitle>Menu | GastroFlow</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">Menu management</div>
+
+        <h1 class="page-title">Curate your menu.</h1>
+
+        <p class="page-description">
+            Every great service starts with a great menu.
+        </p>
+    </div>
+
+    <button class="gf-button gf-button-primary"
+            @onclick="ResetForm">
+        + Add product
+    </button>
+</div>
+
+@* Ürün istatistiklerini gösteriyoruz *@
+<div class="metric-grid menu-metrics">
+
+    <div class="metric-card featured">
+        <div class="metric-label">Total products</div>
+        <div class="metric-value">@products.Count</div>
+        <div class="metric-caption">Menu collection</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Available</div>
+        <div class="metric-value">
+            @products.Count(p => p.IsAvailable)
+        </div>
+        <div class="metric-caption">Ready to order</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Unavailable</div>
+        <div class="metric-value">
+            @products.Count(p => !p.IsAvailable)
+        </div>
+        <div class="metric-caption">Currently disabled</div>
+    </div>
+
+</div>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="gf-alert feedback-message" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="gf-success feedback-message" role="status">
+        @successMessage
+    </div>
+}
+
+@if (categories.Count == 0)
+{
+    <div class="gf-card feedback-message">
+        <h2 class="card-title">Create a category first.</h2>
+
+        <p class="card-description">
+            Every menu product must belong to a category.
+        </p>
+
+        <br />
+
+        <a href="/categories"
+           class="gf-button gf-button-primary">
+            Manage categories
+        </a>
+    </div>
+}
+
+<div class="management-grid">
+
+    @* Ürün listesi ve filtreleme alanı *@
+    <section class="gf-card">
+
+        <div class="card-heading">
+            <div>
+                <h2 class="card-title">Menu collection</h2>
+                <p class="card-description">
+                    Manage your restaurant products
+                </p>
+            </div>
+
+            <span class="record-count">
+                @FilteredProducts.Count() results
+            </span>
+        </div>
+
+        <div class="search-container">
+            <input class="gf-input"
+                   placeholder="Search by name or ID..."
+                   aria-label="Search products"
+                   @bind="searchText"
+                   @bind:event="oninput" />
+        </div>
+
+        <div class="filter-grid">
+
+            <select class="gf-select"
+                    aria-label="Filter by category"
+                    @bind="filterCategoryId">
+
+                <option value="0">All categories</option>
+
+                @foreach (var category in categories)
+                {
+                    <option value="@category.Id">
+                        @category.Name
+                    </option>
+                }
+
+            </select>
+
+            <select class="gf-select"
+                    aria-label="Filter by availability"
+                    @bind="availabilityFilter">
+
+                <option value="all">All statuses</option>
+                <option value="available">Available</option>
+                <option value="unavailable">Unavailable</option>
+
+            </select>
+
+            <select class="gf-select"
+                    aria-label="Sort products"
+                    @bind="sortOption">
+
+                <option value="name">Name A–Z</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="id">Product ID</option>
+
+            </select>
+
+        </div>
+
+        @if (!FilteredProducts.Any())
+        {
+            <div class="empty-state">
+
+                <div class="empty-symbol">≡</div>
+
+                <h3>No products found.</h3>
+
+                <p>
+                    Add a menu product or change your filters.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="product-list">
+
+                @foreach (var product in FilteredProducts)
+                {
+                    <article class="product-row"
+                             @key="product.Id">
+
+                        <div class="product-symbol">
+                            @GetProductSymbol(product)
+                        </div>
+
+                        <div class="product-information">
+
+                            <div class="product-name">
+                                @product.Name
+                            </div>
+
+                            <div class="product-meta">
+                                #@product.Id.ToString("D3")
+                                · @GetCategoryName(product.CategoryId)
+                            </div>
+
+                            @* Polimorfizm ile ürün açıklamasını alıyoruz *@
+                            <div class="product-description">
+                                @product.GetDescription()
+                            </div>
+
+                            <span class="gf-badge @(product.IsAvailable
+                                ? "badge-completed"
+                                : "badge-cancelled")">
+
+                                @(product.IsAvailable
+                                    ? "Available"
+                                    : "Unavailable")
+
+                            </span>
+
+                        </div>
+
+                        <div class="product-price">
+                            @FormatMoney(product.Price)
+                        </div>
+
+                        <div class="product-actions">
+
+                            <button class="gf-button gf-button-secondary gf-button-small"
+                                    @onclick="() => EditProduct(product)">
+                                Edit
+                            </button>
+
+                            <button class="gf-button gf-button-secondary gf-button-small"
+                                    @onclick="() => ToggleAvailability(product)">
+
+                                @(product.IsAvailable
+                                    ? "Disable"
+                                    : "Enable")
+
+                            </button>
+
+                            <button class="gf-button gf-button-danger gf-button-small"
+                                    @onclick="() => RequestDelete(product)">
+                                Delete
+                            </button>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </section>
+
+    @* Ürün oluşturma ve düzenleme formu *@
+    <section class="gf-card management-form">
+
+        <div class="eyebrow">
+            @(isEditing ? "Edit record" : "Create record")
+        </div>
+
+        <h2 class="form-title">
+            @(isEditing ? "Edit product." : "New product.")
+        </h2>
+
+        <p class="card-description">
+            Define your product details.
+        </p>
+
+        <div class="form-divider"></div>
+
+        <form @onsubmit="SaveProduct"
+              @onsubmit:preventDefault="true">
+
+            <div class="gf-field">
+
+                <label for="product-id">Product ID</label>
+
+                <input id="product-id"
+                       type="number"
+                       min="1"
+                       required
+                       disabled="@isEditing"
+                       class="gf-input"
+                       @bind="productId" />
+
+            </div>
+
+            <div class="gf-field">
+
+                <label for="product-name">Product name</label>
+
+                <input id="product-name"
+                       type="text"
+                       required
+                       class="gf-input"
+                       placeholder="e.g. Margherita Pizza"
+                       @bind="productName" />
+
+            </div>
+
+            <div class="gf-field">
+
+                <label for="product-price">Price (€)</label>
+
+                <input id="product-price"
+                       type="number"
+                       min="0.01"
+                       step="0.01"
+                       required
+                       class="gf-input"
+                       @bind="productPrice" />
+
+            </div>
+
+            <div class="gf-field">
+
+                <label for="product-category">Category</label>
+
+                <select id="product-category"
+                        class="gf-select"
+                        @bind="categoryId">
+
+                    <option value="0">Select a category</option>
+
+                    @foreach (var category in categories)
+                    {
+                        <option value="@category.Id">
+                            @category.Name
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="gf-field">
+
+                <label for="product-type">Product type</label>
+
+                <select id="product-type"
+                        class="gf-select"
+                        disabled="@isEditing"
+                        @bind="productType">
+
+                    <option value="Food">Food</option>
+                    <option value="Drink">Drink</option>
+                    <option value="Dessert">Dessert</option>
+
+                </select>
+
+            </div>
+
+            @* Seçilen alt sınıfa göre form alanlarını değiştiriyoruz *@
+            <div class="type-details">
+
+                <div class="eyebrow">
+                    @productType details
+                </div>
+
+                @if (productType == "Food")
+                {
+                    <label class="checkbox-field">
+
+                        <input type="checkbox"
+                               @bind="isVegetarian" />
+
+                        Vegetarian product
+
+                    </label>
+                }
+                else if (productType == "Drink")
+                {
+                    <div class="gf-field">
+
+                        <label for="drink-volume">
+                            Volume (ml)
+                        </label>
+
+                        <input id="drink-volume"
+                               type="number"
+                               min="1"
+                               required
+                               class="gf-input"
+                               @bind="volumeMl" />
+
+                    </div>
+                }
+                else if (productType == "Dessert")
+                {
+                    <label class="checkbox-field">
+
+                        <input type="checkbox"
+                               @bind="containsSugar" />
+
+                        Contains sugar
+
+                    </label>
+                }
+
+            </div>
+
+            <label class="checkbox-field availability-field">
+
+                <input type="checkbox"
+                       @bind="isAvailable" />
+
+                Available for ordering
+
+            </label>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        disabled="@(categories.Count == 0)"
+                        class="gf-button gf-button-primary full-width">
+
+                    @(isEditing
+                        ? "Update product"
+                        : "Save product")
+
+                </button>
+
+                @if (isEditing)
+                {
+                    <button type="button"
+                            class="gf-button gf-button-secondary full-width"
+                            @onclick="ResetForm">
+
+                        Cancel editing
+
+                    </button>
+                }
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+@* Ürün silme onay penceresi *@
+@if (productToDelete is not null)
+{
+    <div class="gf-modal-overlay">
+
+        <section class="gf-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="delete-product-title">
+
+            <div class="eyebrow">Confirmation</div>
+
+            <h2 id="delete-product-title"
+                class="form-title">
+                Delete product?
+            </h2>
+
+            <p>
+                Are you sure you want to delete
+                <strong>@productToDelete.Name</strong>?
+            </p>
+
+            <p class="card-description">
+                Products used in previous orders cannot
+                be deleted. You can disable them instead.
+            </p>
+
+            <div class="modal-actions">
+
+                <button class="gf-button gf-button-secondary"
+                        @onclick="CancelDelete">
+                    Cancel
+                </button>
+
+                <button class="gf-button gf-button-danger"
+                        @onclick="ConfirmDelete">
+                    Delete product
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+}
+
+@code {
+
+    // Ürün ve kategori verilerini saklıyoruz
+    private IReadOnlyList<MenuItem> products =
+        Array.Empty<MenuItem>();
+
+    private IReadOnlyList<Category> categories =
+        Array.Empty<Category>();
+
+    // Form alanları
+    private int productId = 1;
+    private string productName = string.Empty;
+    private decimal productPrice = 1m;
+    private int categoryId;
+    private string productType = "Food";
+
+    private bool isVegetarian;
+    private int volumeMl = 250;
+    private bool containsSugar = true;
+    private bool isAvailable = true;
+    private bool isEditing;
+
+    // Arama ve filtreleme alanları
+    private string searchText = string.Empty;
+    private int filterCategoryId;
+    private string availabilityFilter = "all";
+    private string sortOption = "name";
+
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+    private MenuItem? productToDelete;
+
+    // Ürünleri arama, filtreleme ve sıralama işlemleri
+    private IEnumerable<MenuItem> FilteredProducts
+    {
+        get
+        {
+            IEnumerable<MenuItem> result = products;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                string query = searchText.Trim();
+
+                result = result.Where(product =>
+                    product.Name.Contains(
+                        query,
+                        StringComparison.OrdinalIgnoreCase) ||
+                    product.Id.ToString() == query);
+            }
+
+            if (filterCategoryId > 0)
+            {
+                result = result.Where(product =>
+                    product.CategoryId == filterCategoryId);
+            }
+
+            if (availabilityFilter == "available")
+            {
+                result = result.Where(product =>
+                    product.IsAvailable);
+            }
+            else if (availabilityFilter == "unavailable")
+            {
+                result = result.Where(product =>
+                    !product.IsAvailable);
+            }
+
+            return sortOption switch
+            {
+                "price-asc" => result.OrderBy(p => p.Price),
+                "price-desc" => result.OrderByDescending(p => p.Price),
+                "id" => result.OrderBy(p => p.Id),
+                _ => result.OrderBy(p => p.Name)
+            };
+        }
+    }
+
+    // Sayfa açıldığında verileri yüklüyoruz
+    protected override void OnInitialized()
+    {
+        try
+        {
+            LoadData();
+            ResetForm();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void LoadData()
+    {
+        products = MenuService.GetAll();
+        categories = CategoryService.GetAll();
+    }
+
+    // Yeni ürün için formu sıfırlıyoruz
+    private void ResetForm()
+    {
+        isEditing = false;
+
+        productId = products.Count == 0
+            ? 1
+            : products.Max(p => p.Id) + 1;
+
+        productName = string.Empty;
+        productPrice = 1m;
+
+        categoryId = categories.FirstOrDefault()?.Id ?? 0;
+
+        productType = "Food";
+        isVegetarian = false;
+        volumeMl = 250;
+        containsSugar = true;
+        isAvailable = true;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    // Seçilen ürün türünden nesne oluşturuyoruz
+    private MenuItem BuildProduct()
+    {
+        MenuItem product = productType switch
+        {
+            "Food" => new Food(
+                productId,
+                productName,
+                productPrice,
+                categoryId,
+                isVegetarian),
+
+            "Drink" => new Drink(
+                productId,
+                productName,
+                productPrice,
+                categoryId,
+                volumeMl),
+
+            "Dessert" => new Dessert(
+                productId,
+                productName,
+                productPrice,
+                categoryId,
+                containsSugar),
+
+            _ => throw new InvalidOperationException(
+                "Invalid product type.")
+        };
+
+        product.SetAvailability(isAvailable);
+
+        return product;
+    }
+
+    // Yeni ürün ekliyoruz veya mevcut ürünü güncelliyoruz
+    private void SaveProduct()
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            if (categoryId <= 0)
+            {
+                throw new InvalidOperationException(
+                    "Please select a category.");
+            }
+
+            if (decimal.Round(productPrice, 2) != productPrice)
+            {
+                throw new InvalidOperationException(
+                    "Price must have no more than two decimal places.");
+            }
+
+            bool wasEditing = isEditing;
+
+            MenuItem product = BuildProduct();
+
+            if (isEditing)
+            {
+                MenuService.Update(product);
+            }
+            else
+            {
+                MenuService.Create(product);
+            }
+
+            LoadData();
+            ResetForm();
+
+            successMessage = wasEditing
+                ? "Product updated successfully."
+                : "Product created successfully.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    // Mevcut ürün bilgilerini düzenleme formuna aktarıyoruz
+    private void EditProduct(MenuItem product)
+    {
+        isEditing = true;
+
+        productId = product.Id;
+        productName = product.Name;
+        productPrice = product.Price;
+        categoryId = product.CategoryId;
+        isAvailable = product.IsAvailable;
+
+        productType = product.GetType().Name;
+
+        isVegetarian = product is Food food
+            && food.IsVegetarian;
+
+        volumeMl = product is Drink drink
+            ? drink.VolumeMl
+            : 250;
+
+        containsSugar = product is Dessert dessert
+            && dessert.ContainsSugar;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    // Ürünün sipariş edilebilirlik durumunu değiştiriyoruz
+    private void ToggleAvailability(MenuItem product)
+    {
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+
+        try
+        {
+            MenuService.SetAvailability(
+                product.Id,
+                !product.IsAvailable);
+
+            LoadData();
+
+            if (isEditing && productId == product.Id)
+            {
+                isAvailable = !product.IsAvailable;
+            }
+
+            successMessage =
+                "Product availability updated.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void RequestDelete(MenuItem product)
+    {
+        productToDelete = product;
+
+        errorMessage = string.Empty;
+        successMessage = string.Empty;
+    }
+
+    private void CancelDelete()
+    {
+        productToDelete = null;
+    }
+
+    // Kullanıcı onayından sonra ürünü siliyoruz
+    private void ConfirmDelete()
+    {
+        if (productToDelete is null)
+            return;
+
+        try
+        {
+            MenuService.Delete(productToDelete.Id);
+
+            LoadData();
+            ResetForm();
+
+            successMessage =
+                "Product deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            productToDelete = null;
+        }
+    }
+
+    // Kategori ID değerinden kategori adını buluyoruz
+    private string GetCategoryName(int id)
+    {
+        return categories
+            .FirstOrDefault(c => c.Id == id)?.Name
+            ?? "Unknown category";
+    }
+
+    // Ürün türüne göre görsel sembol belirliyoruz
+    private static string GetProductSymbol(MenuItem product)
+    {
+        return product switch
+        {
+            Food => "♨",
+            Drink => "☕",
+            Dessert => "◇",
+            _ => "□"
+        };
+    }
+
+    private static string FormatMoney(decimal amount)
+    {
+        return "€" + amount.ToString(
+            "N2",
+            System.Globalization.CultureInfo.InvariantCulture);
+    }
+}
